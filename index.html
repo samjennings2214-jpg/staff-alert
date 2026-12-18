@@ -49,6 +49,10 @@ header.top{display:flex;align-items:center;gap:14px;padding:8px 0 18px}
 .annbtn .ic{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
 .annbtn .ic svg{width:20px;height:20px}
 .annbtn b{display:block;font-size:15px}.annbtn small{color:var(--muted);font-size:12.5px}
+.qbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:#fff;font-weight:600;font-size:15px}
+.qbtn .ic{width:30px;height:30px;border-radius:9px;background:var(--panel);display:grid;place-items:center;flex:none;font-size:15px}
+.qbtn small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:1px}
+.qbtn.arm{background:var(--accent);color:#fff;border-color:var(--accent)}.qbtn.arm small{color:rgba(255,255,255,.8)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:500}
 .chips button:active{background:var(--panel)}
@@ -137,6 +141,7 @@ textarea.in{min-height:80px;resize:vertical}
     <div id="activeBanner"></div>
     <div class="status" id="status"></div>
     <button class="annbtn" id="openAnnounce"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg></span><span><b>Send announcement</b><small>Write your own message to all staff</small></span></button>
+    <button class="annbtn" id="openQuick"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span><b>Quick sounds</b><small>Play a short spoken message on staff phones</small></span></button>
     <div class="section-title">Alert codes</div>
     <div class="grid" id="codeGrid"></div>
     <button class="allclear" id="allClearBtn"></button>
@@ -226,6 +231,18 @@ textarea.in{min-height:80px;resize:vertical}
     </div>
 
     <div class="card">
+      <h3>Quick sounds</h3>
+      <p class="desc">One per line, as <b>Label | Pushover sound name | Message | Priority</b> (0 normal, 1 high). Upload each sound name to Pushover first.</p>
+      <textarea class="in" id="sQuick" rows="8"></textarea>
+    </div>
+
+    <div class="card">
+      <h3>Staff directory</h3>
+      <p class="desc">Optional. One per line, as <b>Name | Pushover user key</b>. Lets you send a quick sound to one person, e.g. “Guest on the way to your room”.</p>
+      <textarea class="in" id="sStaff" rows="5" placeholder="Jamie (Room 3) | uQiRzpo4DXghDmr9QzzfQu27cmVRsG"></textarea>
+    </div>
+
+    <div class="card">
       <h3>Settings lock</h3>
       <p class="desc">Require a PIN to open Settings, so staff can send alerts but not change them.</p>
       <label class="f" for="sPin">PIN (leave blank for none)</label>
@@ -277,6 +294,19 @@ textarea.in{min-height:80px;resize:vertical}
   <textarea class="in" id="sendNote" placeholder="Anything staff should know"></textarea>
   <button class="hold" id="holdBtn"><div class="fill" id="holdFill"></div><span id="holdLabel">Hold to send</span></button>
   <button class="btn full" id="sendCancel">Cancel</button>
+</div>
+
+<!-- QUICK SOUNDS SHEET -->
+<div class="sheet" id="quickSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h2>Quick sounds</h2>
+  <p class="sub">Tap a sound, then tap again to send. It plays out loud on staff phones.</p>
+  <label class="f" for="qTo">Send to</label>
+  <select class="in" id="qTo"></select>
+  <label class="f" for="qNote">Room or note (optional)</label>
+  <input class="in" id="qNote" placeholder="e.g. Treatment room 3">
+  <div class="list" id="qList" style="margin-top:14px"></div>
+  <button class="btn full" id="qCancel">Close</button>
 </div>
 
 <!-- ANNOUNCEMENT SHEET -->
@@ -349,7 +379,7 @@ const C = (name, short, instructions, color, priority, sound='siren', isClear=fa
   ({id:uid(), name, short, instructions, color, priority, sound, isClear});
 
 const L = (...lines) => lines.map((l,i)=>`${i+1}. ${l}`).join('\n');
-const SPA_ORDER = list => { const order=['Lockdown','Fire Emergency','Evacuate','Missing Person','Shelter in Place','Hold','Bomb Threat','Chemical / Gas Leak','Guest Medical','Heat Emergency','Pool / Water','Staff Assist','Disruptive Guest','Suspicious Person','Severe Weather','Power Outage','Water Leak / Flood','All Clear'];
+const SPA_ORDER = list => { const order=['Lockdown','Active Threat','Fire Emergency','Evacuate','Missing Person','Earthquake','Shelter in Place','Hold','Bomb Threat','Chemical / Gas Leak','Robbery','Guest Medical','Allergic Reaction','Slip / Fall Injury','Heat Emergency','Pool / Water','Staff Assist','Disruptive Guest','Suspicious Person','Elevator Entrapment','Severe Weather','Power Outage','Water Leak / Flood','All Clear'];
   return list.sort((a,b)=>order.indexOf(a.name)-order.indexOf(b.name)); };
 const PRESETS = {
   'General workplace': () => [
@@ -537,6 +567,37 @@ const PRESETS = {
       'Move guests to the designated shelter area, away from windows and glass.',
       'Hand out robes or towels so guests are covered and comfortable.',
       'Stay until an All Clear is sent.'),'#475569',1,'persistent'),
+    C('Active Threat','Armed or violent person', L(
+      'Run: if there is a safe way out, leave now and take guests with you. Leave belongings behind.',
+      'Hide: if you cannot get out, get into a room that locks. Lock and barricade the door, lights off, phones silent.',
+      'Stay away from doors and windows and keep guests quiet.',
+      'Fight only as a last resort, if your life is in danger.',
+      'Do not come out until an All Clear is sent.'),'#991b1b',2,'siren'),
+    C('Robbery','Theft or robbery in progress', L(
+      'Do not resist. Hand over what is demanded. Your safety matters more than property.',
+      'Do not chase or follow anyone.',
+      'Keep guests calm and away from the area.',
+      'Note descriptions, clothing and direction of travel, and tell the manager once it is safe.'),'#7f1d1d',1,'persistent'),
+    C('Allergic Reaction','Guest having a reaction', L(
+      'Trained staff go to the location in this alert with the first aid kit.',
+      'Ask the guest if they carry an epinephrine pen (EpiPen) and help them use it.',
+      'Stop the product or treatment that may have caused it and remove it from their skin.',
+      'Keep the guest seated upright, or lying down with legs raised if they feel faint.'),'#2563eb',1,'persistent'),
+    C('Slip / Fall Injury','Someone fell or is injured', L(
+      'Trained staff go to the location in this alert with the first aid kit.',
+      'Do not move the person if they hurt their head, neck or back.',
+      'Keep the area clear and dry, and place a wet-floor sign.',
+      'The manager records what happened.'),'#0369a1',1,'persistent'),
+    C('Earthquake','Shaking felt', L(
+      'Drop, cover and hold on. Get under a sturdy table or against an interior wall.',
+      'Help guests do the same. Stay away from windows, mirrors and glass shelves.',
+      'Stay inside until the shaking stops. Do not use elevators.',
+      'Afterwards, check for injuries and wait for instructions.'),'#78350f',2,'siren'),
+    C('Elevator Entrapment','Someone stuck in the elevator', L(
+      'One staff member goes to the elevator and talks to the person through the door to keep them calm.',
+      'Do not try to force the doors open.',
+      'The manager contacts the elevator service company.',
+      'Stay with them until they are out.'),'#475569',1,'persistent'),
     C('All Clear','Normal operations resume', L(
       'The situation has been resolved.',
       'Resume normal operations and check in on your guests.'),'#16a34a',0,'magic',true),
@@ -550,8 +611,21 @@ const VOICE_BY_NAME = {
   'code red':'codered','code silver':'codesilver','code black':'codeblack','code gray':'codegray','code pink':'codepink',
   'code orange':'codeorange','code blue':'codeblue','code triage':'codetriage','guest medical':'guestmed','pool / water':'pool',
   'staff assist':'staffassist','disruptive guest':'disruptive','suspicious person':'suspicious','missing person':'missing',
-  'heat emergency':'heat','chemical / gas leak':'chemical','power outage':'power','water leak / flood':'flood'
+  'heat emergency':'heat','chemical / gas leak':'chemical','power outage':'power','water leak / flood':'flood',
+  'active threat':'activethreat','robbery':'robbery','allergic reaction':'allergic','slip / fall injury':'fallinjury','earthquake':'earthquake','elevator entrapment':'elevator'
 };
+// Spoken sound for each quick announcement message, by title.
+const VOICE_BY_TEMPLATE = {'staff meeting':'staffmeeting','running behind':'runningbehind','front desk help':'frontdesk','closing early':'closingearly','cleanup needed':'cleanup','shift change':'shiftchange'};
+const DEFAULT_QUICK = [
+  {label:'Attention', sound:'attention', msg:'Attention please.', pri:0},
+  {label:'Guest on the way to your room', sound:'guestcoming', msg:'Your next guest is on the way to your room.', pri:0},
+  {label:'Patient on the way to your room', sound:'patientcoming', msg:'Your patient is on the way to your room.', pri:0},
+  {label:'Room is ready', sound:'roomready', msg:'Your room is ready for the next guest.', pri:0},
+  {label:'We are aware of the alarm', sound:'alarmaware', msg:'We are aware the alarm is going off. Please stay calm while we check it. Sorry for the noise.', pri:1},
+  {label:'False alarm', sound:'falsealarm', msg:'The alarm was a false alarm. There is no emergency. Sorry for the disruption.', pri:1},
+  {label:'Drill about to begin', sound:'drillstart', msg:'A drill is about to begin. This is only a drill. Follow the instructions on your phone.', pri:1},
+  {label:'Drill has ended', sound:'drillend', msg:'The drill has now ended. Thank you, everyone. Return to normal operations.', pri:1},
+];
 
 const DEFAULT_LOCATIONS = ['Front desk','Lobby','Treatment room','Locker room (women)','Locker room (men)','Pool','Sauna / steam room','Relaxation lounge','Parking lot'];
 const DEFAULT_TEMPLATES = [
@@ -559,12 +633,15 @@ const DEFAULT_TEMPLATES = [
   {title:'Running behind', msg:'The schedule is running about 15 minutes behind. Please adjust your next appointments.'},
   {title:'Front desk help', msg:'Front desk needs an extra pair of hands, please come up if you are free.'},
   {title:'Closing early', msg:'We are closing early today. Please finish your current guests and check with your manager.'},
+  {title:'Cleanup needed', msg:'A spill or cleanup is needed. Please check the location and help if you are free.'},
+  {title:'Shift change', msg:'Shift change in 15 minutes. Please wrap up and prepare your handover notes.'},
 ];
 const DEFAULTS = () => ({
   org:{name:'Your Organization', sub:'Staff alert system', logo:null, accent:'#111318'},
   sender:'', pushover:{token:'', user:''}, pin:'', announce:{sound:'pushover'},
   codes: PRESETS['General workplace'](), history:[],
-  locations: DEFAULT_LOCATIONS.slice(), templates: DEFAULT_TEMPLATES.map(t=>({...t})), drill:false, active:null
+  locations: DEFAULT_LOCATIONS.slice(), templates: DEFAULT_TEMPLATES.map(t=>({...t})), drill:false, active:null,
+  quick: DEFAULT_QUICK.map(q=>({...q})), staff:[]
 });
 
 const KEY='staff-alert-v1';
@@ -573,6 +650,9 @@ try { S = JSON.parse(localStorage.getItem(KEY)) || DEFAULTS(); } catch { S = DEF
 S.announce = S.announce || {sound:'pushover'};
 if(!Array.isArray(S.locations)) S.locations = DEFAULT_LOCATIONS.slice();
 if(!Array.isArray(S.templates)) S.templates = DEFAULT_TEMPLATES.map(t=>({...t}));
+if(!Array.isArray(S.quick)) S.quick = DEFAULT_QUICK.map(q=>({...q}));
+if(!Array.isArray(S.staff)) S.staff = [];
+const spokenOn = () => S.announce.sound==='announce';
 S.drill = !!S.drill; S.active = S.active || null;
 const TAG='staffalert';
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -718,7 +798,7 @@ async function doAnnounce(){
   if(!msg){ toast('Type a message first.'); return; }
   const body=[msg]; if(S.sender) body.push(`— ${S.sender}`);
   const p={ token:S.pushover.token, user:S.pushover.user, title:`${S.org.name}: ${title}`.slice(0,250),
-    message:body.join('\n\n').slice(0,1024), priority:String(annPri), sound:S.announce.sound||'pushover' };
+    message:body.join('\n\n').slice(0,1024), priority:String(annPri), sound:(spokenOn() && VOICE_BY_TEMPLATE[title.toLowerCase()]) || S.announce.sound || 'pushover' };
   if(annPri===2){ p.retry='30'; p.expire='600'; }
   $('annLabel').textContent='Sending…';
   const res=await pushover(p);
@@ -726,6 +806,35 @@ async function doAnnounce(){
   S.history=S.history.slice(0,200); save();
   if(res.ok){ hideSheet(); toast('Announcement sent'); }
   else { $('annLabel').textContent='Hold to send announcement'; toast(`Not sent: ${res.err}`,5000); }
+}
+
+/* ---------- quick sounds ---------- */
+async function sendQuick(q, to, note){
+  const body=[q.msg]; if(note) body.push(`📍 ${note}`); if(S.sender) body.push(`— ${S.sender}`);
+  const res=await pushover({ token:S.pushover.token, user:to, title:`${S.org.name}: ${q.label}`.slice(0,250),
+    message:body.join('\n\n').slice(0,1024), priority:String(q.pri||0), sound:q.sound });
+  const who = to===S.pushover.user ? '' : ' → '+((S.staff.find(x=>x.key===to)||{}).name||'');
+  S.history.unshift({t:Date.now(), name:'🔊 '+q.label+who, color:S.org.accent, loc:note, note:'', ok:res.ok, err:res.err||''});
+  S.history=S.history.slice(0,200); save(); return res;
+}
+let armed=-1, armTimer=0;
+$('openQuick').onclick=()=>{
+  $('qTo').innerHTML = `<option value="${esc(S.pushover.user)}">Everyone</option>` + S.staff.map(x=>`<option value="${esc(x.key)}">${esc(x.name)}</option>`).join('');
+  $('qNote').value=''; armed=-1; renderQuick(); showSheet('quickSheet');
+};
+$('qCancel').onclick=hideSheet;
+function renderQuick(){
+  $('qList').innerHTML = S.quick.map((q,i)=>`<button class="qbtn ${i===armed?'arm':''}" data-i="${i}"><span class="ic">🔊</span><span>${i===armed?'Tap again to send':esc(q.label)}<small>${i===armed?esc(q.label):esc(q.msg)}</small></span></button>`).join('')
+    || '<p class="hint">Add quick sounds in Settings.</p>';
+  $('qList').querySelectorAll('.qbtn').forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.i;
+    if(armed!==i){ armed=i; renderQuick(); clearTimeout(armTimer); armTimer=setTimeout(()=>{ armed=-1; renderQuick(); },4000); return; }
+    clearTimeout(armTimer); armed=-1;
+    if(!S.pushover.token || !S.pushover.user){ renderQuick(); return toast('Add your Pushover keys in Settings first.'); }
+    b.querySelector('span:last-child').firstChild.textContent='Sending…';
+    const r=await sendQuick(S.quick[i], $('qTo').value, $('qNote').value.trim());
+    renderQuick(); toast(r.ok?`“${S.quick[i].label}” sent`:`Not sent: ${r.err}`, r.ok?2600:5000);
+  });
 }
 
 /* ---------- spoken sounds ---------- */
@@ -758,6 +867,8 @@ function renderSettings(){
   $('sDrill').checked = S.drill;
   $('sLocs').value = S.locations.join('\n');
   $('sTpls').value = S.templates.map(t=>`${t.title} | ${t.msg}`).join('\n');
+  $('sQuick').value = S.quick.map(q=>`${q.label} | ${q.sound} | ${q.msg} | ${q.pri}`).join('\n');
+  $('sStaff').value = S.staff.map(x=>`${x.name} | ${x.key}`).join('\n');
 }
 function renderCodeList(){
   $('codeList').innerHTML = S.codes.map(c=>`
@@ -774,7 +885,15 @@ bind('sSub',v=>S.org.sub=v);
 bind('sSender',v=>S.sender=v.trim());
 bind('sToken',v=>S.pushover.token=v.trim());
 bind('sUser',v=>S.pushover.user=v.trim());
-$('sDrill').onchange=e=>{ S.drill=e.target.checked; save(); toast(S.drill?'Drill mode on':'Drill mode off'); };
+$('sDrill').onchange=async e=>{
+  S.drill=e.target.checked; save();
+  const q=S.quick.find(x=>x.sound===(S.drill?'drillstart':'drillend'));
+  if(q && S.pushover.token && S.pushover.user && confirm(S.drill?'Drill mode on. Send “A drill is about to begin” to all staff now?':'Drill mode off. Send “The drill has ended” to all staff now?')){
+    const r=await sendQuick(q, S.pushover.user, ''); toast(r.ok?(S.drill?'Drill start sent':'Drill end sent'):`Not sent: ${r.err}`);
+  } else toast(S.drill?'Drill mode on':'Drill mode off');
+};
+bind('sQuick',v=>S.quick=v.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]&&a[1]).map(a=>({label:a[0], sound:a[1].replace(/\s+/g,'_'), msg:a[2]||a[0], pri:Math.min(1,Math.max(0,parseInt(a[3])||0))})));
+bind('sStaff',v=>S.staff=v.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]&&a[1]).map(a=>({name:a[0], key:a[1]})));
 bind('sLocs',v=>S.locations=v.split('\n').map(x=>x.trim()).filter(Boolean));
 bind('sTpls',v=>S.templates=v.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{ const i=x.indexOf('|'); return i<0?{title:x,msg:x}:{title:x.slice(0,i).trim(),msg:x.slice(i+1).trim()}; }).filter(t=>t.title&&t.msg));
 bind('sPin',v=>S.pin=v.replace(/\D/g,''));
@@ -795,7 +914,7 @@ $('logoRemove').onclick=()=>{ S.org.logo=null; save(); renderSettings(); applyBr
 
 $('testSend').onclick=async()=>{
   if(!S.pushover.token||!S.pushover.user) return toast('Enter both keys first.');
-  const r=await pushover({token:S.pushover.token,user:S.pushover.user,title:`${S.org.name}: Test`,message:'This is a test. No action needed.',priority:'0'});
+  const r=await pushover({token:S.pushover.token,user:S.pushover.user,title:`${S.org.name}: Test`,message:'This is a test. No action needed.',priority:'0',sound:spokenOn()?'test':'pushover'});
   toast(r.ok?'Test sent. Check the Pushover app.':`Not sent: ${r.err}`, 4000);
 };
 

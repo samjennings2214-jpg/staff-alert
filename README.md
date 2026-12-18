@@ -143,12 +143,34 @@ On an iPhone: tap the zip, tap **Download**, open it in the **Files** app and ta
 | `chemical` | Chemical / Gas Leak (spa) |
 | `power` | Power Outage (spa) |
 | `flood` | Water Leak / Flood (spa) |
+| `activethreat` | Active Threat (spa) |
+| `robbery` | Robbery (spa) |
+| `allergic` | Allergic Reaction (spa) |
+| `fallinjury` | Slip / Fall Injury (spa) |
+| `earthquake` | Earthquake (spa) |
+| `elevator` | Elevator Entrapment (spa) |
+| `attention` | Quick sound: Attention |
+| `guestcoming` | Quick sound: Guest on the way to your room |
+| `patientcoming` | Quick sound: Patient on the way to your room |
+| `roomready` | Quick sound: Room is ready |
+| `alarmaware` | Quick sound: We are aware of the alarm |
+| `falsealarm` | Quick sound: False alarm |
+| `drillstart` | Quick sound: Drill about to begin. Also offered when you turn Drill mode on |
+| `drillend` | Quick sound: Drill has ended. Also offered when you turn Drill mode off |
+| `staffmeeting` | Announcement: Staff meeting |
+| `runningbehind` | Announcement: Running behind |
+| `frontdesk` | Announcement: Front desk help |
+| `closingearly` | Announcement: Closing early |
+| `cleanup` | Announcement: Cleanup needed |
+| `shiftchange` | Announcement: Shift change |
+| `test` | The Settings **Send test** button |
 | `announce` | Announcements ("Attention please. A new announcement has been posted.") |
 
 **Which files for which preset:**
 - General workplace: lockdown, fire, hold, shelter, bomb, evacuate, medical, weather, allclear, announce
 - Hospital: codered, codesilver, lockdown, codeblack, codegray, codepink, codeorange, shelter, hold, codeblue, codetriage, allclear, announce
-- Spa: lockdown, fire, evacuate, missing, shelter, hold, bomb, chemical, guestmed, heat, pool, staffassist, disruptive, suspicious, weather, power, flood, allclear, announce
+- Spa: lockdown, activethreat, fire, evacuate, missing, earthquake, shelter, hold, bomb, chemical, robbery, guestmed, allergic, fallinjury, heat, pool, staffassist, disruptive, suspicious, elevator, weather, power, flood, allclear, announce
+- Quick sounds and announcements (any preset): attention, guestcoming, patientcoming, roomready, alarmaware, falsealarm, drillstart, drillend, staffmeeting, runningbehind, frontdesk, closingearly, cleanup, shiftchange, test
 
 ### Step 3: Switch the app to spoken sounds
 1. Open the app, tap the **gear** icon, then go to **Spoken announcements**.
@@ -202,6 +224,35 @@ The **Spa / wellness** preset has 17 codes plus All Clear, with the most serious
 | Water Leak / Flood | High | Leak or flooding |
 
 To load them, go to **Settings → Alert codes → Load a preset**, choose **Spa / wellness** and tap **Load**. Then tap **Use spoken sounds** again if you use them. If you uploaded sounds before this update, also upload the 8 new files to Pushover: staffassist, disruptive, suspicious, missing, heat, chemical, power and flood.
+
+## Quick sounds
+Short spoken messages that play out loud on staff phones. Tap **Quick sounds** on the home screen.
+
+1. **Send to:** choose **Everyone**, or one person from your staff directory.
+2. Optionally type a **room or note**, e.g. "Room 3".
+3. Tap a sound, then tap it **again** to send. The double tap prevents accidental sends.
+
+The built-in sounds are:
+- Attention
+- Guest on the way to your room
+- Patient on the way to your room
+- Room is ready
+- We are aware of the alarm
+- False alarm
+- Drill about to begin
+- Drill has ended
+
+When you turn **Drill mode** on or off, the app offers to send "Drill about to begin" or "Drill has ended" for you.
+
+**To send to one person:**
+1. In **Settings → Staff directory**, add one line per person: `Name | their Pushover User Key`. They find their key in the Pushover app or on pushover.net.
+2. They then appear under **Send to**.
+
+**To add your own quick sound:**
+1. Make an MP3 and upload it to Pushover with a name, e.g. `towels`.
+2. In **Settings → Quick sounds**, add a line: `Need towels | towels | Please bring fresh towels to the location. | 0`. The last number is the priority: 0 for normal, 1 for high, which plays even on silent if critical alerts are on.
+
+Quick sounds always use their own spoken sound, so upload those MP3s to Pushover first.
 
 ## Other features
 
