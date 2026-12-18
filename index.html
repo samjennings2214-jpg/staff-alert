@@ -45,6 +45,10 @@ header.top{display:flex;align-items:center;gap:14px;padding:8px 0 18px}
 .code .name{font-weight:700;font-size:16px;letter-spacing:-.01em;margin-top:14px;line-height:1.2}
 .code .short{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.3}
 .code .pri{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 10%,white);padding:3px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.annbtn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:#fff;margin-bottom:4px}
+.annbtn .ic{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.annbtn .ic svg{width:20px;height:20px}
+.annbtn b{display:block;font-size:15px}.annbtn small{color:var(--muted);font-size:12.5px}
 .allclear{margin-top:12px;width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff}
 .allclear .bar{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .note{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.5}
@@ -116,6 +120,7 @@ textarea.in{min-height:80px;resize:vertical}
       <button class="iconbtn" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </header>
     <div class="status" id="status"></div>
+    <button class="annbtn" id="openAnnounce"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg></span><span><b>Send announcement</b><small>Write your own message to all staff</small></span></button>
     <div class="section-title">Alert codes</div>
     <div class="grid" id="codeGrid"></div>
     <button class="allclear" id="allClearBtn"></button>
@@ -163,6 +168,16 @@ textarea.in{min-height:80px;resize:vertical}
         <button class="btn" style="flex:none" id="presetApply">Load</button>
       </div>
       <p class="hint">Replaces your current codes with the preset. You can edit them afterwards.</p>
+    </div>
+
+    <div class="card">
+      <h3>Spoken announcements</h3>
+      <p class="desc">After uploading the announcement MP3s to Pushover (see the setup guide), switch every matching code to its spoken version in one tap. Codes you add yourself can use <b>Custom sound</b> in their editor.</p>
+      <div class="row">
+        <button class="btn" id="voiceOn">Use spoken sounds</button>
+        <button class="btn" id="voiceOff">Use built-in sounds</button>
+      </div>
+      <p class="hint" id="voiceStatus"></p>
     </div>
 
     <div class="card">
@@ -230,6 +245,24 @@ textarea.in{min-height:80px;resize:vertical}
   <button class="btn full" id="sendCancel">Cancel</button>
 </div>
 
+<!-- ANNOUNCEMENT SHEET -->
+<div class="sheet" id="annSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h2>Announcement</h2>
+  <p class="sub">Sends your own message to all staff. Use alert codes for emergencies.</p>
+  <label class="f" for="annTitle">Title</label>
+  <input class="in" id="annTitle" placeholder="e.g. Staff meeting moved">
+  <label class="f" for="annMsg">Message</label>
+  <textarea class="in" id="annMsg" placeholder="e.g. Today’s 3pm staff meeting is moved to the break room."></textarea>
+  <label class="f">Priority</label>
+  <div class="seg" id="annPri">
+    <button data-v="0" class="on">Normal</button><button data-v="1">High</button><button data-v="2">Emergency</button>
+  </div>
+  <p class="hint" id="annPriHint"></p>
+  <button class="hold" id="annHold" style="--c:var(--accent)"><div class="fill" id="annFill"></div><span id="annLabel">Hold to send announcement</span></button>
+  <button class="btn full" id="annCancel">Cancel</button>
+</div>
+
 <!-- CODE EDITOR SHEET -->
 <div class="sheet" id="editSheet" role="dialog" aria-modal="true">
   <div class="grab"></div>
@@ -279,53 +312,166 @@ const uid = () => Math.random().toString(36).slice(2,10);
 const C = (name, short, instructions, color, priority, sound='siren', isClear=false) =>
   ({id:uid(), name, short, instructions, color, priority, sound, isClear});
 
+const L = (...lines) => lines.map((l,i)=>`${i+1}. ${l}`).join('\n');
 const PRESETS = {
   'General workplace': () => [
-    C('Lockdown','Threat inside or near building','Lock doors, turn off lights, stay out of sight and silent. Do not open doors until an all clear is sent.','#dc2626',2),
-    C('Fire Emergency','Fire or smoke reported','Activate fire procedures. Evacuate using the nearest safe exit and go to the assembly point. Do not use elevators.','#ea580c',2),
-    C('Hold','Stay where you are','Stay in your current room or area. Halls must remain clear. Continue work quietly until an all clear.','#d97706',1,'persistent'),
-    C('Shelter in Place','Environmental hazard outside','Move indoors, close windows and doors, and stay away from exterior openings until an all clear.','#0284c7',2),
-    C('Bomb Threat','Suspicious threat received','Do not use radios or phones near suspicious items. Do not touch unknown packages. Await instructions.','#111318',2),
-    C('Evacuate','Leave the building now','Leave the building by the nearest safe exit and go to the assembly point. Take attendance if responsible for others.','#7c3aed',2),
-    C('Medical Emergency','Medical help needed on site','First aid trained staff respond to the location. Keep the area clear.','#2563eb',1,'persistent'),
-    C('Severe Weather','Take cover','Move to the designated interior shelter area away from windows.','#475569',1,'persistent'),
-    C('All Clear','Normal operations resume','The situation is resolved. Resume normal operations.','#16a34a',0,'magic',true),
+    C('Lockdown','Threat inside or near building', L(
+      'Stop what you are doing and move yourself and anyone near you into the closest room that locks.',
+      'Lock and barricade the door. Turn off lights and screens. Close blinds.',
+      'Stay out of sight, away from doors and windows. Silence your phone.',
+      'Do not open the door for anyone, even if they say they are staff or police.',
+      'Stay until an All Clear is sent through this app.'),'#dc2626',2,'siren'),
+    C('Fire Emergency','Fire or smoke reported', L(
+      'Stop work and leave by the nearest safe exit. Do not use elevators.',
+      'Help guests, visitors and anyone who needs assistance.',
+      'Close doors behind you to slow the fire. Do not go back for belongings.',
+      'Go to the assembly point and check in with your manager so everyone is accounted for.',
+      'Do not re-enter the building until an All Clear is sent.'),'#ea580c',2,'siren'),
+    C('Hold','Stay where you are', L(
+      'Stay in your current room or area and keep the door closed.',
+      'Keep hallways completely clear so responders can move through.',
+      'Continue work quietly. Do not let anyone wander the building.',
+      'Wait for an All Clear or further instructions.'),'#d97706',1,'persistent'),
+    C('Shelter in Place','Environmental hazard outside', L(
+      'Bring everyone indoors immediately.',
+      'Close and lock all exterior doors and windows. Turn off fans and air vents if you can.',
+      'Move to an interior room away from windows and exterior walls.',
+      'Stay inside until an All Clear is sent.'),'#0284c7',2,'siren'),
+    C('Bomb Threat','Suspicious threat received', L(
+      'Do not touch, move or cover any unfamiliar item.',
+      'Do not use radios or phones within 25 feet of a suspicious item.',
+      'Quietly look around your area and report anything that does not belong.',
+      'Be ready to evacuate if instructed. Leave doors and windows as they are.'),'#111318',2,'siren'),
+    C('Evacuate','Leave the building now', L(
+      'Leave the building now by the nearest safe exit.',
+      'Bring guests and visitors with you. Do not stop for belongings.',
+      'Go directly to the assembly point and check in with your manager.',
+      'Do not re-enter until an All Clear is sent.'),'#7c3aed',2,'siren'),
+    C('Medical Emergency','Medical help needed on site', L(
+      'First aid or CPR trained staff go to the location in this alert. Bring the first aid kit and AED.',
+      'Everyone else: keep the area clear and give the person privacy.',
+      'Send someone to meet responders at the entrance and guide them in.'),'#2563eb',1,'persistent'),
+    C('Severe Weather','Take cover', L(
+      'Move everyone to the designated shelter area, away from windows and glass.',
+      'Stay on the lowest floor in an interior room or hallway.',
+      'Cover your head and neck if conditions become severe.',
+      'Stay until an All Clear is sent.'),'#475569',1,'persistent'),
+    C('All Clear','Normal operations resume', L(
+      'The situation has been resolved.',
+      'You may unlock doors and resume normal operations.',
+      'Report anything unusual you saw to your manager.'),'#16a34a',0,'magic',true),
   ],
   'Hospital (color codes)': () => [
-    C('Code Red','Fire','R.A.C.E.: Rescue, Alarm, Contain, Extinguish or evacuate. Close doors. Do not use elevators.','#dc2626',2),
-    C('Code Silver','Person with weapon / active threat','Run, hide, fight. Secure patients where possible, lock doors and stay out of sight.','#475569',2),
-    C('Lockdown','Facility lockdown','All entrances secured. No one enters or leaves until an all clear.','#111318',2),
-    C('Code Black','Bomb threat','Search your area for unfamiliar items. Do not touch suspicious items. Report findings.','#1f2937',2),
-    C('Code Gray','Combative person','Response team to location. Keep a safe distance and keep others clear.','#64748b',1,'persistent'),
-    C('Code Pink','Infant / child abduction','Watch all exits, stairwells and elevators. Stop and hold anyone carrying an infant or large bag.','#db2777',2),
-    C('Code Orange','Hazardous material spill','Isolate the area, avoid contact and wait for the hazmat team.','#ea580c',1,'persistent'),
-    C('Shelter in Place','External hazard','Close windows and doors. Stay indoors and away from exterior openings.','#0284c7',2),
-    C('Hold','Hold in place','Stay in current area. Keep hallways clear for responders.','#d97706',1,'persistent'),
-    C('Code Blue','Medical emergency','Resuscitation team respond to the location.','#2563eb',2),
-    C('Code Triage','Mass casualty / internal disaster','Report to your designated area per the emergency operations plan.','#7c3aed',1,'persistent'),
-    C('All Clear','Code cleared','The situation is resolved. Resume normal operations.','#16a34a',0,'magic',true),
+    C('Code Red','Fire', L(
+      'R.A.C.E.: Rescue anyone in immediate danger.',
+      'Alarm: pull the nearest fire alarm.',
+      'Contain: close all doors and windows.',
+      'Extinguish if small and safe (P.A.S.S.), or Evacuate horizontally past fire doors.',
+      'Do not use elevators. Wait for the All Clear.'),'#dc2626',2,'siren'),
+    C('Code Silver','Person with weapon / active threat', L(
+      'Run if there is a safe path away from the threat.',
+      'Hide if you cannot run: lock and barricade the door, lights off, silent.',
+      'Secure patients and visitors where possible. Do not leave your hiding place to check on others.',
+      'Fight only as a last resort.',
+      'Do not open doors until an All Clear is sent.'),'#475569',2,'siren'),
+    C('Lockdown','Facility lockdown', L(
+      'Secure all entrances in your area. No one enters or leaves.',
+      'Keep patients and visitors in their rooms.',
+      'Stay at your post and keep hallways clear.',
+      'Wait for an All Clear.'),'#111318',2,'siren'),
+    C('Code Black','Bomb threat', L(
+      'Search your own area for unfamiliar items. You know what belongs there.',
+      'Do not touch or move anything suspicious. Do not use radios near it.',
+      'Report anything suspicious with its exact location.',
+      'Prepare to evacuate if instructed.'),'#1f2937',2,'siren'),
+    C('Code Gray','Combative person', L(
+      'Response team go to the location in this alert.',
+      'Everyone else keep a safe distance and keep patients and visitors clear.',
+      'Remove objects that could be used as weapons if it is safe to do so.'),'#64748b',1,'persistent'),
+    C('Code Pink','Infant / child abduction', L(
+      'Go immediately to the nearest exit, stairwell or elevator.',
+      'Watch for anyone carrying an infant, child or large bag.',
+      'Politely stop and hold them, and note their description and direction if they leave.',
+      'Stay in position until an All Clear.'),'#db2777',2,'siren'),
+    C('Code Orange','Hazardous material spill', L(
+      'Move people away from the spill and isolate the area.',
+      'Avoid contact and do not try to clean it up yourself.',
+      'Close doors to contain fumes and wait for the hazmat team.'),'#ea580c',1,'persistent'),
+    C('Shelter in Place','External hazard', L(
+      'Close all windows and exterior doors.',
+      'Keep patients and visitors indoors and away from exterior openings.',
+      'Wait for an All Clear.'),'#0284c7',2,'siren'),
+    C('Hold','Hold in place', L(
+      'Stay in your current area.',
+      'Keep hallways clear for responders.',
+      'Continue patient care. Wait for an All Clear.'),'#d97706',1,'persistent'),
+    C('Code Blue','Medical emergency', L(
+      'Resuscitation team respond to the location in this alert with the crash cart.',
+      'Nearby staff start CPR until the team arrives.',
+      'Everyone else keep the area and hallway clear.'),'#2563eb',2,'siren'),
+    C('Code Triage','Mass casualty / internal disaster', L(
+      'Report to your designated area in the emergency operations plan.',
+      'Do not leave your unit unless assigned.',
+      'Wait for instructions from the incident commander.'),'#7c3aed',1,'persistent'),
+    C('All Clear','Code cleared', L(
+      'The code has been resolved.',
+      'Resume normal operations.'),'#16a34a',0,'magic',true),
   ],
   'Spa / wellness': () => [
-    C('Lockdown','Threat inside or near building','Guide guests into treatment rooms, lock doors, dim lights and stay quiet until an all clear.','#dc2626',2),
-    C('Fire Emergency','Fire or smoke reported','Help guests (robes and slippers are fine) to the nearest exit and the assembly point. Check treatment rooms and locker rooms.','#ea580c',2),
-    C('Hold','Pause and stay put','Stay with your guest in the current room. Keep corridors clear.','#d97706',1,'persistent'),
-    C('Shelter in Place','Outside hazard','Bring everyone indoors, close doors and windows, and stay away from glass.','#0284c7',2),
-    C('Bomb Threat','Suspicious threat received','Do not touch suspicious items. Prepare guests to evacuate on instruction.','#111318',2),
-    C('Guest Medical','Guest needs medical help','First aid trained staff respond to the location. Keep the area calm and private.','#2563eb',1,'persistent'),
-    C('Pool / Water','Incident at pool or hydrotherapy','Lifeguard or trained staff respond. Clear the water.','#0d9488',1,'persistent'),
-    C('All Clear','Normal operations resume','The situation is resolved. Resume normal operations.','#16a34a',0,'magic',true),
+    C('Lockdown','Threat inside or near building', L(
+      'Calmly guide your guest into the nearest treatment room and lock the door.',
+      'Dim the lights, close blinds and silence phones and music.',
+      'Keep guests calm and quiet. Stay away from the door.',
+      'Do not open the door for anyone until an All Clear is sent.'),'#dc2626',2,'siren'),
+    C('Fire Emergency','Fire or smoke reported', L(
+      'Help guests out immediately. Robes and slippers are fine.',
+      'Check treatment rooms, steam rooms, saunas and locker rooms on your way out.',
+      'Do not use elevators. Close doors behind you.',
+      'Go to the assembly point and check in so every guest and staff member is accounted for.'),'#ea580c',2,'siren'),
+    C('Hold','Pause and stay put', L(
+      'Stay with your guest in your current room.',
+      'Keep corridors clear.',
+      'Continue the service quietly if appropriate, and wait for an All Clear.'),'#d97706',1,'persistent'),
+    C('Shelter in Place','Outside hazard', L(
+      'Bring everyone in from outdoor areas, pools and patios.',
+      'Close doors and windows and stay away from glass.',
+      'Keep guests comfortable and wait for an All Clear.'),'#0284c7',2,'siren'),
+    C('Bomb Threat','Suspicious threat received', L(
+      'Do not touch any unfamiliar item or bag.',
+      'Quietly check your area and report anything that does not belong.',
+      'Prepare guests to leave calmly if instructed.'),'#111318',2,'siren'),
+    C('Guest Medical','Guest needs medical help', L(
+      'First aid trained staff go to the location in this alert with the first aid kit and AED.',
+      'Keep the area calm and give the guest privacy.',
+      'Send someone to meet responders at the entrance.'),'#2563eb',1,'persistent'),
+    C('Pool / Water','Incident at pool or hydrotherapy', L(
+      'Lifeguard or trained staff respond to the pool now.',
+      'Clear all guests from the water.',
+      'Bring the first aid kit and AED to the poolside.'),'#0d9488',1,'persistent'),
+    C('All Clear','Normal operations resume', L(
+      'The situation has been resolved.',
+      'Resume normal operations and check in on your guests.'),'#16a34a',0,'magic',true),
   ],
+};
+
+// Spoken announcement file for each code name (upload these names to Pushover).
+const VOICE_BY_NAME = {
+  'lockdown':'lockdown','fire emergency':'fire','hold':'hold','shelter in place':'shelter','bomb threat':'bomb',
+  'evacuate':'evacuate','medical emergency':'medical','severe weather':'weather','all clear':'allclear',
+  'code red':'codered','code silver':'codesilver','code black':'codeblack','code gray':'codegray','code pink':'codepink',
+  'code orange':'codeorange','code blue':'codeblue','code triage':'codetriage','guest medical':'guestmed','pool / water':'pool'
 };
 
 const DEFAULTS = () => ({
   org:{name:'Your Organization', sub:'Staff alert system', logo:null, accent:'#111318'},
-  sender:'', pushover:{token:'', user:''}, pin:'',
+  sender:'', pushover:{token:'', user:''}, pin:'', announce:{sound:'pushover'},
   codes: PRESETS['General workplace'](), history:[]
 });
 
 const KEY='staff-alert-v1';
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || DEFAULTS(); } catch { S = DEFAULTS(); }
+S.announce = S.announce || {sound:'pushover'};
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -394,15 +540,17 @@ function openSend(id){
 }
 $('sendCancel').onclick=hideSheet;
 
-(function holdToSend(){
-  const btn=$('holdBtn'), fill=$('holdFill'); const DUR=1200; let start=0, raf=0;
+function makeHold(btn, fill, onDone){
+  const DUR=1200; let start=0, raf=0;
   const reset=()=>{ cancelAnimationFrame(raf); start=0; fill.style.transform='scaleX(0)'; };
   const tick=t=>{ if(!start) return; const p=Math.min(1,(t-start)/DUR); fill.style.transform=`scaleX(${p})`;
-    if(p>=1){ reset(); if(navigator.vibrate) navigator.vibrate(60); doSend(); } else raf=requestAnimationFrame(tick); };
+    if(p>=1){ reset(); if(navigator.vibrate) navigator.vibrate(60); onDone(); } else raf=requestAnimationFrame(tick); };
   btn.addEventListener('pointerdown',e=>{ e.preventDefault(); start=performance.now(); raf=requestAnimationFrame(tick); });
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,reset));
   btn.addEventListener('contextmenu',e=>e.preventDefault());
-})();
+}
+makeHold($('holdBtn'), $('holdFill'), ()=>doSend());
+makeHold($('annHold'), $('annFill'), ()=>doAnnounce());
 
 async function pushover(payload){
   const fd = new FormData();
@@ -430,7 +578,7 @@ async function doSend(){
   if(c.instructions) lines.push(c.instructions);
   if(S.sender) lines.push(`— ${S.sender}`);
   const p={ token:S.pushover.token, user:S.pushover.user,
-    title:`${S.org.name}: ${c.name.toUpperCase()}`, message: lines.join('\n\n') || c.name,
+    title:`${S.org.name}: ${c.name.toUpperCase()}`.slice(0,250), message: (lines.join('\n\n') || c.name).slice(0,1024),
     priority:String(c.priority), sound:c.sound||'siren' };
   if(c.priority==2){ p.retry='30'; p.expire='600'; }
   $('holdLabel').textContent='Sending…';
@@ -440,6 +588,43 @@ async function doSend(){
   if(res.ok){ hideSheet(); toast(res.unconfirmed ? `${c.name} sent` : `${c.name} sent to staff`); }
   else { $('holdLabel').textContent=`Hold to send ${c.name}`; toast(`Not sent: ${res.err}`, 5000); }
 }
+
+/* ---------- announcements ---------- */
+let annPri=0;
+function setAnnPri(v){ annPri=+v; $('annPri').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===annPri)); $('annPriHint').textContent=PRI_HINT[annPri]; }
+$('annPri').querySelectorAll('button').forEach(b=>b.onclick=()=>setAnnPri(b.dataset.v));
+$('openAnnounce').onclick=()=>{ $('annTitle').value=''; $('annMsg').value=''; setAnnPri(0); $('annLabel').textContent='Hold to send announcement'; showSheet('annSheet'); };
+$('annCancel').onclick=hideSheet;
+async function doAnnounce(){
+  if(!S.pushover.token || !S.pushover.user){ toast('Add your Pushover keys in Settings first.'); return; }
+  const title=$('annTitle').value.trim()||'Announcement', msg=$('annMsg').value.trim();
+  if(!msg){ toast('Type a message first.'); return; }
+  const body=[msg]; if(S.sender) body.push(`— ${S.sender}`);
+  const p={ token:S.pushover.token, user:S.pushover.user, title:`${S.org.name}: ${title}`.slice(0,250),
+    message:body.join('\n\n').slice(0,1024), priority:String(annPri), sound:S.announce.sound||'pushover' };
+  if(annPri===2){ p.retry='30'; p.expire='600'; }
+  $('annLabel').textContent='Sending…';
+  const res=await pushover(p);
+  S.history.unshift({t:Date.now(), name:'📣 '+title, color:S.org.accent, loc:'', note:msg, ok:res.ok, err:res.err||''});
+  S.history=S.history.slice(0,200); save();
+  if(res.ok){ hideSheet(); toast('Announcement sent'); }
+  else { $('annLabel').textContent='Hold to send announcement'; toast(`Not sent: ${res.err}`,5000); }
+}
+
+/* ---------- spoken sounds ---------- */
+function voiceFor(c){ return c.voice || VOICE_BY_NAME[c.name.trim().toLowerCase()]; }
+function renderVoiceStatus(){
+  const n=S.codes.filter(c=>voiceFor(c)).length, on=S.codes.filter(c=>voiceFor(c)&&c.sound===voiceFor(c)).length;
+  $('voiceStatus').textContent = on ? `${on} of ${n} matching codes use spoken sounds. Announcements use “${S.announce.sound}”.` : `${n} codes have a matching spoken sound. Currently using built-in sounds.`;
+}
+$('voiceOn').onclick=()=>{
+  let n=0; S.codes.forEach(c=>{ const v=voiceFor(c); if(v){ if(SOUNDS.includes(c.sound)) c.builtin=c.sound; c.sound=v; n++; } });
+  S.announce.sound='announce'; save(); renderCodeList(); renderVoiceStatus(); toast(`${n} codes now use spoken sounds`);
+};
+$('voiceOff').onclick=()=>{
+  S.codes.forEach(c=>{ if(voiceFor(c) && c.sound===voiceFor(c)) c.sound=c.builtin || (c.priority==2?'siren':c.isClear?'magic':'persistent'); });
+  S.announce.sound='pushover'; save(); renderCodeList(); renderVoiceStatus(); toast('Back to built-in sounds');
+};
 
 /* ---------- settings ---------- */
 function swatches(el, current, onPick){
@@ -452,7 +637,7 @@ function renderSettings(){
   $('sToken').value=S.pushover.token; $('sUser').value=S.pushover.user; $('sPin').value=S.pin;
   swatches($('accentSw'), S.org.accent, c=>{ S.org.accent=c; save(); applyBrand(); });
   $('presetSel').innerHTML = Object.keys(PRESETS).map(k=>`<option>${esc(k)}</option>`).join('');
-  renderCodeList();
+  renderCodeList(); renderVoiceStatus();
 }
 function renderCodeList(){
   $('codeList').innerHTML = S.codes.map(c=>`

@@ -88,18 +88,117 @@ The app must be online at an `https://` address so iPhones can add it to the hom
 
 ---
 
-## Spoken announcements (custom sounds)
-Each code can play a spoken announcement, e.g. "Attention. Lockdown. Lockdown. Lockdown.", instead of a siren.
+## Part 4: Spoken announcements
 
-1. **Make the audio.** Record it in Voice Memos or use a text-to-speech website. Save it as an **MP3 under 30 seconds and 500 KB**. Short and clear works best.
-2. **Upload it to Pushover.** On pushover.net, find **Custom Sounds** on your dashboard, upload the file and give it a short name, e.g. `lockdown`.
-3. **Use it in the app.** Go to **Settings → Alert codes**, tap the code, set **Sound** to **Custom sound (announcement)…** and type the same name. Tap **Save**.
-4. **Test it.** Send the code with your phone on silent. With critical alerts on, it plays aloud. Emergency codes repeat it every 30 seconds until someone taps **Acknowledge**.
+Each code can play a spoken announcement through the phone's speaker instead of a siren. It starts with a two-tone paging chime, like an overhead PA system, e.g. *"Attention all staff. Lockdown. Lockdown. Lockdown. Lock your doors…"*. With critical alerts on, it plays even on silent. Emergency codes repeat it every 30 seconds until someone taps **Acknowledge**.
 
-Custom sounds are uploaded to a Pushover account. Before relying on them for a whole group, test with one other staff member's phone. If they hear the normal Pushover sound instead of your announcement, upload the same files, with the same names, to their Pushover account too.
+The audio files are ready in the [`sounds`](sounds) folder, in two voices:
+
+| Folder | Voice |
+|---|---|
+| [`sounds/female-voice`](sounds/female-voice) | Calm female voice |
+| [`sounds/male-voice`](sounds/male-voice) | Calm male voice |
+
+Pick **one** voice and use the same one for every code so staff learn to recognise it. Each file is an MP3 under 15 seconds and 200 KB, well inside Pushover's limits of 30 seconds and 500 KB.
+
+### Step 1: Get the files onto the device you'll upload from
+A computer is easiest.
+1. Open this repository on GitHub and go to the `sounds` folder.
+2. Click **female-voice.zip** or **male-voice.zip**, then click the **Download** button (the down arrow, top right).
+3. Unzip it. You get one MP3 per code.
+
+On an iPhone: tap the zip, tap **Download**, open it in the **Files** app and tap it once to unzip.
+
+### Step 2: Upload each file to Pushover
+1. Log in at **pushover.net** and open the **Custom Sounds** section of your dashboard.
+2. Upload a file. For **Name**, type the file name **without** `.mp3`, exactly as in the table below. The names must match or the app can't find the sound.
+3. Repeat for each code you use. You only need the files for codes in your preset, plus `announce`.
+
+| File / Pushover name | Used by code |
+|---|---|
+| `lockdown` | Lockdown |
+| `fire` | Fire Emergency |
+| `hold` | Hold |
+| `shelter` | Shelter in Place |
+| `bomb` | Bomb Threat |
+| `evacuate` | Evacuate |
+| `medical` | Medical Emergency |
+| `weather` | Severe Weather |
+| `allclear` | All Clear |
+| `codered` | Code Red |
+| `codesilver` | Code Silver |
+| `codeblack` | Code Black |
+| `codegray` | Code Gray |
+| `codepink` | Code Pink |
+| `codeorange` | Code Orange |
+| `codeblue` | Code Blue |
+| `codetriage` | Code Triage |
+| `guestmed` | Guest Medical (spa) |
+| `pool` | Pool / Water (spa) |
+| `announce` | Announcements ("Attention please. A new announcement has been posted.") |
+
+**Which files for which preset:**
+- General workplace: lockdown, fire, hold, shelter, bomb, evacuate, medical, weather, allclear, announce
+- Hospital: codered, codesilver, lockdown, codeblack, codegray, codepink, codeorange, shelter, hold, codeblue, codetriage, allclear, announce
+- Spa: lockdown, fire, hold, shelter, bomb, guestmed, pool, allclear, announce
+
+### Step 3: Switch the app to spoken sounds
+1. Open the app, tap the **gear** icon, then go to **Spoken announcements**.
+2. Tap **Use spoken sounds**. Every code with a matching file switches over, and announcements switch to `announce`.
+3. To go back, tap **Use built-in sounds**.
+
+For a code you created yourself:
+1. Make or record an MP3 and upload it to Pushover with a name, e.g. `gas_leak`.
+2. In the app, open the code, set **Sound** to **Custom sound (announcement)…** and type `gas_leak`.
+
+### Step 4: Test it
+1. Put your phone on **silent**.
+2. Send **All Clear**. It's harmless and plays `allclear`.
+3. You should hear the chime and the voice. If you hear the normal Pushover sound instead, the Pushover name doesn't match the table above.
+4. Test once with another staff member's phone too. If they hear the normal sound and you hear the announcement, upload the same files, with the same names, to their Pushover account as well.
+
+### Making it sound like a real person
+The included files use a modern, natural-sounding computer voice. It's much more natural than a typical robot voice, but a careful listener may still tell. To make it sound fully human:
+
+- **Best: record a real staff member.** Pick someone with a calm, clear voice.
+  1. Have them read the scripts in [`sounds/SCRIPTS.md`](sounds/SCRIPTS.md) into the iPhone **Voice Memos** app, in a quiet room, holding the phone about 6 inches from their mouth.
+  2. Speak slowly and evenly, with a short pause after "Attention all staff."
+  3. Share each memo to a computer and convert it to MP3. Free sites like CloudConvert work.
+  4. Upload them to Pushover with the same names.
+- **Very realistic voice services:** paid text-to-speech services such as ElevenLabs produce voices that are very hard to tell from a person. Paste in the scripts from `SCRIPTS.md`, download the MP3s and upload them the same way. Check the service's terms for workplace use.
+- **To regenerate the included voices with different wording,** see [`tools/voice`](tools/voice). It needs a computer with Python.
+
+---
+
+## Sending an announcement
+Use this for non-emergency messages to all staff, e.g. "Staff meeting moved to 3pm."
+
+1. On the home screen, tap **Send announcement**.
+2. Type a **Title** (e.g. "Staff meeting moved") and the **Message**.
+3. Choose a **Priority**:
+   - **Normal:** a regular notification. Use this for most announcements.
+   - **High:** gets through quiet hours and can ring as a critical alert. Use this for urgent but non-emergency messages.
+   - **Emergency:** repeats until acknowledged. Use the alert codes for real emergencies instead.
+4. Press and hold the button until it fills.
+
+Staff receive *"Your Organization: Staff meeting moved"* with your message. If spoken sounds are on, they also hear *"Attention please. A new announcement has been posted."*
 
 ## Sending an alert
-Tap a code, optionally add the location and details, then **press and hold** the colored button for about a second. The hold prevents accidental sends. Use **All Clear** when the situation is over.
+1. Tap a code. The screen shows the step-by-step instructions staff will receive.
+2. Type the **Location** (e.g. "Lobby", "Room 204"). Responders need this.
+3. Add **Details** if useful (e.g. "Person in a red jacket heading east").
+4. **Press and hold** the colored button for about a second until it fills. Letting go early cancels it, so pocket taps can't send alerts.
+5. When the situation is over, send **All Clear**.
+
+The app never contacts 911 or any emergency service. Call emergency services yourself when needed.
+
+## Getting the new step-by-step instructions
+Each code now comes with detailed numbered steps. If you set up the app before this update, your phone still has the shorter versions. To get the new ones:
+1. Go to **Settings → Alert codes → Load a preset**, choose your preset and tap **Load**. This replaces your codes, so redo any custom changes afterwards.
+2. Tap **Use spoken sounds** again if you use them.
+3. **Export** the setup again and re-import it on staff phones.
+
+You can edit any instruction: tap the code in Settings and change **Staff instructions**. Put each step on its own line.
 
 ## Tip about the home-screen icon
 The logo you upload appears inside the app. For it to also be the home-screen icon, upload the logo **before** tapping **Add to Home Screen**. If iPhone still shows the default icon, replace the PNGs in the `icons` folder with your logo (180×180, 192×192 and 512×512) and upload them again to GitHub.
