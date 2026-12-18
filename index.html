@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alert</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Alert" id="appTitleMeta">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png" id="touchIcon">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#ffffff; --panel:#f6f7f9; --line:#e7e9ee; --text:#111318; --muted:#6b7280;
+  --accent:#111318; --radius:18px;
+  --safe-top:env(safe-area-inset-top); --safe-bottom:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text)}
+.app{max-width:640px;margin:0 auto;min-height:100vh;padding:calc(var(--safe-top) + 12px) 20px calc(var(--safe-bottom) + 28px)}
+header.top{display:flex;align-items:center;gap:14px;padding:8px 0 18px}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--panel);display:grid;place-items:center;overflow:hidden;flex:none;border:1px solid var(--line)}
+.logo img{width:100%;height:100%;object-fit:contain}
+.logo svg{width:24px;height:24px;color:var(--accent)}
+.org{flex:1;min-width:0}
+.org h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org p{margin:2px 0 0;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--panel);flex:none}
+.iconbtn svg{width:20px;height:20px}
+.status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none}
+.dot.off{background:#f59e0b}
+.section-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.code{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px 14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:transform .12s ease, box-shadow .12s ease}
+.code:active{transform:scale(.98)}
+.code .bar{width:28px;height:6px;border-radius:6px;background:var(--c)}
+.code .name{font-weight:700;font-size:16px;letter-spacing:-.01em;margin-top:14px;line-height:1.2}
+.code .short{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.3}
+.code .pri{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 10%,white);padding:3px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.allclear{margin-top:12px;width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff}
+.allclear .bar{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.note{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.5}
+/* sheets */
+.scrim{position:fixed;inset:0;background:rgba(17,19,24,.35);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;z-index:20}
+.scrim.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;padding:10px 20px calc(var(--safe-bottom) + 20px);z-index:21;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1),visibility 0s .25s;max-height:92vh;overflow:auto;visibility:hidden}
+.sheet.show{transform:none;visibility:visible;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+.sheet h2{margin:0 0 4px;font-size:22px;letter-spacing:-.01em}
+.sheet .sub{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.45;white-space:pre-wrap}
+label.f{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.in{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 13px;font-size:16px;outline:none}
+.in:focus{border-color:var(--accent);background:#fff}
+textarea.in{min-height:80px;resize:vertical}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.hold{position:relative;overflow:hidden;width:100%;margin-top:20px;border-radius:16px;padding:18px;font-weight:700;font-size:17px;color:#fff;background:var(--c);user-select:none;-webkit-user-select:none;touch-action:none}
+.hold .fill{position:absolute;inset:0;background:rgba(255,255,255,.28);transform-origin:left;transform:scaleX(0)}
+.hold span{position:relative}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 16px;font-weight:600;background:var(--panel)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.danger{color:#dc2626}
+.btn.full{width:100%;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center}
+.row > *{flex:1}
+/* settings page */
+.page{display:none}
+.page.show{display:block}
+.back{display:flex;align-items:center;gap:6px;font-weight:600;padding:8px 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 2px;font-size:16px}
+.card .desc{margin:0 0 6px;color:var(--muted);font-size:13px;line-height:1.45}
+.logo-edit{display:flex;align-items:center;gap:14px;margin-top:10px}
+.logo-edit .logo{width:64px;height:64px;border-radius:18px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.item .sw{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:15px}
+.item .t small{color:var(--muted);font-size:12px}
+.item .mini{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--panel)}
+.item .mini svg{width:16px;height:16px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.swatches button{width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.swatches button.on{box-shadow:0 0 0 2px var(--text)}
+.seg{display:flex;background:var(--panel);border-radius:12px;padding:3px}
+.seg button{flex:1;padding:9px 6px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.hist{font-size:13px}
+.hist .h{border-bottom:1px solid var(--line);padding:10px 0}
+.hist .h:last-child{border:0}
+.hist .h b{font-size:14px}
+.hist .h small{color:var(--muted);display:block;margin-top:2px}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-bottom) + 24px);transform:translate(-50%,30px);opacity:0;background:var(--text);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;z-index:40;transition:all .25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.lock{max-width:320px;margin:60px auto;text-align:center}
+.pin{letter-spacing:.5em;text-align:center;font-size:22px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME -->
+  <section class="page show" id="home">
+    <header class="top">
+      <div class="logo" id="homeLogo"></div>
+      <div class="org"><h1 id="orgName"></h1><p id="orgSub"></p></div>
+      <button class="iconbtn" id="openHistory" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+      <button class="iconbtn" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </header>
+    <div class="status" id="status"></div>
+    <div class="section-title">Alert codes</div>
+    <div class="grid" id="codeGrid"></div>
+    <button class="allclear" id="allClearBtn"></button>
+    <p class="note" id="footNote">Internal staff notification only.<br>This app does not contact 911 or any emergency service.</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="settings">
+    <button class="back" data-go="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Done</button>
+    <h1 style="margin:0 0 16px;font-size:28px;letter-spacing:-.02em">Settings</h1>
+
+    <div class="card">
+      <h3>Organization</h3>
+      <p class="desc">Shown at the top of the app and on every alert.</p>
+      <div class="logo-edit">
+        <div class="logo" id="setLogo"></div>
+        <div class="row" style="flex:1">
+          <label class="btn" style="flex:none">Upload logo<input type="file" accept="image/*" id="logoFile" hidden></label>
+          <button class="btn danger" style="flex:none" id="logoRemove">Remove</button>
+        </div>
+      </div>
+      <label class="f" for="sName">Name</label>
+      <input class="in" id="sName" placeholder="e.g. Riverside Medical Center">
+      <label class="f" for="sSub">Subtitle</label>
+      <input class="in" id="sSub" placeholder="e.g. Staff alert system">
+      <label class="f">Accent color</label>
+      <div class="swatches" id="accentSw"></div>
+    </div>
+
+    <div class="card">
+      <h3>This device</h3>
+      <label class="f" for="sSender">Your name or role</label>
+      <input class="in" id="sSender" placeholder="e.g. Front desk">
+      <p class="hint">Added to alerts sent from this phone so staff know who raised them.</p>
+    </div>
+
+    <div class="card">
+      <h3>Alert codes</h3>
+      <p class="desc">Tap a code to edit its name, color, instructions, priority and sound.</p>
+      <div class="list" id="codeList"></div>
+      <button class="btn full" id="addCode">+ Add code</button>
+      <label class="f">Load a preset</label>
+      <div class="row">
+        <select class="in" id="presetSel"></select>
+        <button class="btn" style="flex:none" id="presetApply">Load</button>
+      </div>
+      <p class="hint">Replaces your current codes with the preset. You can edit them afterwards.</p>
+    </div>
+
+    <div class="card">
+      <h3>Pushover delivery</h3>
+      <p class="desc">Alerts are delivered by the Pushover app on each staff phone. Use a delivery group key to reach everyone at once.</p>
+      <label class="f" for="sToken">Application API token</label>
+      <input class="in" id="sToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="azGDORePK8gMaC0QOYAMyEEuzJnyUi">
+      <label class="f" for="sUser">User or group key</label>
+      <input class="in" id="sUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="uQiRzpo4DXghDmr9QzzfQu27cmVRsG">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="testSend">Send test</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Settings lock</h3>
+      <p class="desc">Require a PIN to open Settings, so staff can send alerts but not change them.</p>
+      <label class="f" for="sPin">PIN (leave blank for none)</label>
+      <input class="in" id="sPin" inputmode="numeric" maxlength="8" placeholder="None">
+    </div>
+
+    <div class="card">
+      <h3>Copy setup to other phones</h3>
+      <p class="desc">Export everything (name, logo, codes, keys) as a file, then import it on each staff phone.</p>
+      <div class="row">
+        <button class="btn" id="exportBtn">Export</button>
+        <label class="btn">Import<input type="file" accept="application/json,.json" id="importFile" hidden></label>
+      </div>
+      <button class="btn full danger" id="resetBtn">Reset to defaults</button>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="page" id="history">
+    <button class="back" data-go="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
+    <h1 style="margin:0 0 16px;font-size:28px;letter-spacing:-.02em">Sent from this phone</h1>
+    <div class="card hist" id="histList"></div>
+    <button class="btn full danger" id="clearHist">Clear history</button>
+  </section>
+
+  <!-- LOCK -->
+  <section class="page" id="lock">
+    <div class="lock">
+      <h2 style="margin:0 0 6px">Settings locked</h2>
+      <p style="color:var(--muted);margin:0 0 18px">Enter the PIN to continue.</p>
+      <input class="in pin" id="pinIn" inputmode="numeric" type="password" maxlength="8">
+      <button class="btn primary full" id="pinGo">Unlock</button>
+      <button class="btn full" data-go="home">Cancel</button>
+    </div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- SEND SHEET -->
+<div class="sheet" id="sendSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h2 id="sendTitle"></h2>
+  <p class="sub" id="sendInstr"></p>
+  <label class="f" for="sendLoc">Location</label>
+  <input class="in" id="sendLoc" placeholder="e.g. 3rd floor, east wing">
+  <label class="f" for="sendNote">Details (optional)</label>
+  <textarea class="in" id="sendNote" placeholder="Anything staff should know"></textarea>
+  <button class="hold" id="holdBtn"><div class="fill" id="holdFill"></div><span id="holdLabel">Hold to send</span></button>
+  <button class="btn full" id="sendCancel">Cancel</button>
+</div>
+
+<!-- CODE EDITOR SHEET -->
+<div class="sheet" id="editSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h2 id="editHead">Edit code</h2>
+  <label class="f" for="eName">Name</label>
+  <input class="in" id="eName" placeholder="e.g. Lockdown">
+  <label class="f" for="eShort">Short label</label>
+  <input class="in" id="eShort" placeholder="e.g. Threat inside building">
+  <label class="f" for="eInstr">Staff instructions</label>
+  <textarea class="in" id="eInstr" placeholder="What staff should do when they receive this"></textarea>
+  <label class="f">Color</label>
+  <div class="swatches" id="eColors"></div>
+  <label class="f">Priority</label>
+  <div class="seg" id="ePri">
+    <button data-v="0">Normal</button><button data-v="1">High</button><button data-v="2">Emergency</button>
+  </div>
+  <p class="hint" id="ePriHint"></p>
+  <label class="f" for="eSound">Sound</label>
+  <select class="in" id="eSound"></select>
+  <label class="f" style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="eClear"> This is an “All clear” code (shown as the wide button)</label>
+  <div class="row" style="margin-top:18px">
+    <button class="btn danger" id="eDelete">Delete</button>
+    <button class="btn primary" id="eSave">Save</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" id="eUp">Move up</button>
+    <button class="btn" id="eDown">Move down</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS = ['#dc2626','#ea580c','#d97706','#ca8a04','#16a34a','#0d9488','#0284c7','#2563eb','#7c3aed','#db2777','#475569','#111318'];
+const SOUNDS = ['siren','persistent','echo','alien','spacealarm','updown','climb','pushover','bike','bugle','cashregister','classical','cosmic','falling','gamelan','incoming','intermission','magic','mechanical','pianobar','tugboat','vibrate','none'];
+const PRI_HINT = {
+  0:'A regular notification. Follows each phone’s silent and Focus settings.',
+  1:'Gets through Pushover quiet hours. Can ring as an iPhone critical alert if critical alerts are on.',
+  2:'Repeats every 30 seconds for up to 10 minutes until someone taps Acknowledge. Can ring as an iPhone critical alert.'
+};
+const uid = () => Math.random().toString(36).slice(2,10);
+const C = (name, short, instructions, color, priority, sound='siren', isClear=false) =>
+  ({id:uid(), name, short, instructions, color, priority, sound, isClear});
+
+const PRESETS = {
+  'General workplace': () => [
+    C('Lockdown','Threat inside or near building','Lock doors, turn off lights, stay out of sight and silent. Do not open doors until an all clear is sent.','#dc2626',2),
+    C('Fire Emergency','Fire or smoke reported','Activate fire procedures. Evacuate using the nearest safe exit and go to the assembly point. Do not use elevators.','#ea580c',2),
+    C('Hold','Stay where you are','Stay in your current room or area. Halls must remain clear. Continue work quietly until an all clear.','#d97706',1,'persistent'),
+    C('Shelter in Place','Environmental hazard outside','Move indoors, close windows and doors, and stay away from exterior openings until an all clear.','#0284c7',2),
+    C('Bomb Threat','Suspicious threat received','Do not use radios or phones near suspicious items. Do not touch unknown packages. Await instructions.','#111318',2),
+    C('Evacuate','Leave the building now','Leave the building by the nearest safe exit and go to the assembly point. Take attendance if responsible for others.','#7c3aed',2),
+    C('Medical Emergency','Medical help needed on site','First aid trained staff respond to the location. Keep the area clear.','#2563eb',1,'persistent'),
+    C('Severe Weather','Take cover','Move to the designated interior shelter area away from windows.','#475569',1,'persistent'),
+    C('All Clear','Normal operations resume','The situation is resolved. Resume normal operations.','#16a34a',0,'magic',true),
+  ],
+  'Hospital (color codes)': () => [
+    C('Code Red','Fire','R.A.C.E.: Rescue, Alarm, Contain, Extinguish or evacuate. Close doors. Do not use elevators.','#dc2626',2),
+    C('Code Silver','Person with weapon / active threat','Run, hide, fight. Secure patients where possible, lock doors and stay out of sight.','#475569',2),
+    C('Lockdown','Facility lockdown','All entrances secured. No one enters or leaves until an all clear.','#111318',2),
+    C('Code Black','Bomb threat','Search your area for unfamiliar items. Do not touch suspicious items. Report findings.','#1f2937',2),
+    C('Code Gray','Combative person','Response team to location. Keep a safe distance and keep others clear.','#64748b',1,'persistent'),
+    C('Code Pink','Infant / child abduction','Watch all exits, stairwells and elevators. Stop and hold anyone carrying an infant or large bag.','#db2777',2),
+    C('Code Orange','Hazardous material spill','Isolate the area, avoid contact and wait for the hazmat team.','#ea580c',1,'persistent'),
+    C('Shelter in Place','External hazard','Close windows and doors. Stay indoors and away from exterior openings.','#0284c7',2),
+    C('Hold','Hold in place','Stay in current area. Keep hallways clear for responders.','#d97706',1,'persistent'),
+    C('Code Blue','Medical emergency','Resuscitation team respond to the location.','#2563eb',2),
+    C('Code Triage','Mass casualty / internal disaster','Report to your designated area per the emergency operations plan.','#7c3aed',1,'persistent'),
+    C('All Clear','Code cleared','The situation is resolved. Resume normal operations.','#16a34a',0,'magic',true),
+  ],
+  'Spa / wellness': () => [
+    C('Lockdown','Threat inside or near building','Guide guests into treatment rooms, lock doors, dim lights and stay quiet until an all clear.','#dc2626',2),
+    C('Fire Emergency','Fire or smoke reported','Help guests (robes and slippers are fine) to the nearest exit and the assembly point. Check treatment rooms and locker rooms.','#ea580c',2),
+    C('Hold','Pause and stay put','Stay with your guest in the current room. Keep corridors clear.','#d97706',1,'persistent'),
+    C('Shelter in Place','Outside hazard','Bring everyone indoors, close doors and windows, and stay away from glass.','#0284c7',2),
+    C('Bomb Threat','Suspicious threat received','Do not touch suspicious items. Prepare guests to evacuate on instruction.','#111318',2),
+    C('Guest Medical','Guest needs medical help','First aid trained staff respond to the location. Keep the area calm and private.','#2563eb',1,'persistent'),
+    C('Pool / Water','Incident at pool or hydrotherapy','Lifeguard or trained staff respond. Clear the water.','#0d9488',1,'persistent'),
+    C('All Clear','Normal operations resume','The situation is resolved. Resume normal operations.','#16a34a',0,'magic',true),
+  ],
+};
+
+const DEFAULTS = () => ({
+  org:{name:'Your Organization', sub:'Staff alert system', logo:null, accent:'#111318'},
+  sender:'', pushover:{token:'', user:''}, pin:'',
+  codes: PRESETS['General workplace'](), history:[]
+});
+
+const KEY='staff-alert-v1';
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || DEFAULTS(); } catch { S = DEFAULTS(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PRI_LABEL = ['Normal','High','Emergency'];
+const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+
+function toast(msg, ms=2600){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),ms); }
+
+function go(page){
+  if(page==='settings' && S.pin && !go._unlocked){ page='lock'; $('pinIn').value=''; }
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('show', p.id===page));
+  if(page==='settings') renderSettings();
+  if(page==='history') renderHistory();
+  if(page==='home'){ go._unlocked=false; renderHome(); }
+  scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function logoHTML(){ return S.org.logo ? `<img src="${S.org.logo}" alt="">` : SHIELD; }
+
+function applyBrand(){
+  document.documentElement.style.setProperty('--accent', S.org.accent);
+  document.title = S.org.name;
+  $('appTitleMeta').setAttribute('content', S.org.name);
+  if(S.org.logo) $('touchIcon').href = S.org.logo; else $('touchIcon').href='icons/icon-180.png';
+}
+
+function renderHome(){
+  applyBrand();
+  $('homeLogo').innerHTML = logoHTML();
+  $('orgName').textContent = S.org.name;
+  $('orgSub').textContent = S.org.sub;
+  const ready = S.pushover.token && S.pushover.user;
+  $('status').innerHTML = ready
+    ? `<span class="dot"></span>Ready to alert staff${S.sender?` · sending as ${esc(S.sender)}`:''}`
+    : `<span class="dot off"></span>Not set up yet. Add your Pushover keys in Settings.`;
+  const main = S.codes.filter(c=>!c.isClear), clear = S.codes.find(c=>c.isClear);
+  $('codeGrid').innerHTML = main.map(c=>`
+    <button class="code" style="--c:${c.color}" data-id="${c.id}">
+      <span class="pri">${PRI_LABEL[c.priority]}</span>
+      <span class="bar"></span>
+      <span><div class="name">${esc(c.name)}</div><div class="short">${esc(c.short)}</div></span>
+    </button>`).join('');
+  $('codeGrid').querySelectorAll('.code').forEach(b=>b.onclick=()=>openSend(b.dataset.id));
+  const ac=$('allClearBtn');
+  if(clear){ ac.style.display=''; ac.style.setProperty('--c',clear.color); ac.innerHTML=`<span class="bar"></span>${esc(clear.name)}`; ac.onclick=()=>openSend(clear.id); }
+  else ac.style.display='none';
+}
+
+/* ---------- sheets ---------- */
+let openSheet=null;
+function showSheet(id){ openSheet=$(id); $('scrim').classList.add('show'); openSheet.classList.add('show'); }
+function hideSheet(){ if(openSheet) openSheet.classList.remove('show'); $('scrim').classList.remove('show'); openSheet=null; }
+$('scrim').onclick=hideSheet;
+
+/* ---------- send ---------- */
+let sending=null;
+function openSend(id){
+  sending = S.codes.find(c=>c.id===id);
+  $('sendTitle').textContent = sending.name;
+  $('sendInstr').textContent = sending.instructions || sending.short || '';
+  $('sendLoc').value=''; $('sendNote').value='';
+  const h=$('holdBtn'); h.style.setProperty('--c', sending.color);
+  $('holdLabel').textContent = `Hold to send ${sending.name}`;
+  showSheet('sendSheet');
+}
+$('sendCancel').onclick=hideSheet;
+
+(function holdToSend(){
+  const btn=$('holdBtn'), fill=$('holdFill'); const DUR=1200; let start=0, raf=0;
+  const reset=()=>{ cancelAnimationFrame(raf); start=0; fill.style.transform='scaleX(0)'; };
+  const tick=t=>{ if(!start) return; const p=Math.min(1,(t-start)/DUR); fill.style.transform=`scaleX(${p})`;
+    if(p>=1){ reset(); if(navigator.vibrate) navigator.vibrate(60); doSend(); } else raf=requestAnimationFrame(tick); };
+  btn.addEventListener('pointerdown',e=>{ e.preventDefault(); start=performance.now(); raf=requestAnimationFrame(tick); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,reset));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+})();
+
+async function pushover(payload){
+  const fd = new FormData();
+  Object.entries(payload).forEach(([k,v])=>fd.append(k,v));
+  const url='https://api.pushover.net/1/messages.json';
+  try{
+    const r = await fetch(url,{method:'POST',body:fd});
+    const j = await r.json().catch(()=>({}));
+    if(r.ok && j.status===1) return {ok:true};
+    return {ok:false, err:(j.errors||[]).join(' ') || `Error ${r.status}`};
+  }catch(e){
+    // If the browser blocks reading the reply, send anyway without reading it.
+    try{ await fetch(url,{method:'POST',body:fd,mode:'no-cors'}); return {ok:true, unconfirmed:true}; }
+    catch(e2){ return {ok:false, err:'No connection. Check your internet and try again.'}; }
+  }
+}
+
+async function doSend(){
+  const c=sending; if(!c) return;
+  if(!S.pushover.token || !S.pushover.user){ toast('Add your Pushover keys in Settings first.'); return; }
+  const loc=$('sendLoc').value.trim(), note=$('sendNote').value.trim();
+  const lines=[];
+  if(loc) lines.push(`📍 ${loc}`);
+  if(note) lines.push(note);
+  if(c.instructions) lines.push(c.instructions);
+  if(S.sender) lines.push(`— ${S.sender}`);
+  const p={ token:S.pushover.token, user:S.pushover.user,
+    title:`${S.org.name}: ${c.name.toUpperCase()}`, message: lines.join('\n\n') || c.name,
+    priority:String(c.priority), sound:c.sound||'siren' };
+  if(c.priority==2){ p.retry='30'; p.expire='600'; }
+  $('holdLabel').textContent='Sending…';
+  const res = await pushover(p);
+  S.history.unshift({t:Date.now(), name:c.name, color:c.color, loc, note, ok:res.ok, err:res.err||''});
+  S.history = S.history.slice(0,200); save();
+  if(res.ok){ hideSheet(); toast(res.unconfirmed ? `${c.name} sent` : `${c.name} sent to staff`); }
+  else { $('holdLabel').textContent=`Hold to send ${c.name}`; toast(`Not sent: ${res.err}`, 5000); }
+}
+
+/* ---------- settings ---------- */
+function swatches(el, current, onPick){
+  el.innerHTML = COLORS.map(c=>`<button style="--c:${c}" data-c="${c}" class="${c===current?'on':''}" aria-label="${c}"></button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ el.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); onPick(b.dataset.c); });
+}
+function renderSettings(){
+  $('setLogo').innerHTML = logoHTML();
+  $('sName').value=S.org.name; $('sSub').value=S.org.sub; $('sSender').value=S.sender;
+  $('sToken').value=S.pushover.token; $('sUser').value=S.pushover.user; $('sPin').value=S.pin;
+  swatches($('accentSw'), S.org.accent, c=>{ S.org.accent=c; save(); applyBrand(); });
+  $('presetSel').innerHTML = Object.keys(PRESETS).map(k=>`<option>${esc(k)}</option>`).join('');
+  renderCodeList();
+}
+function renderCodeList(){
+  $('codeList').innerHTML = S.codes.map(c=>`
+    <div class="item" style="--c:${c.color}">
+      <span class="sw"></span>
+      <div class="t"><b>${esc(c.name)}</b><small>${PRI_LABEL[c.priority]}${c.isClear?' · All clear':''} · ${esc(c.sound)}</small></div>
+      <button class="mini" data-id="${c.id}" aria-label="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+    </div>`).join('');
+  $('codeList').querySelectorAll('.mini').forEach(b=>b.onclick=()=>openEdit(b.dataset.id));
+}
+const bind=(id,fn)=>$(id).addEventListener('input',e=>{ fn(e.target.value); save(); });
+bind('sName',v=>{ S.org.name=v||'Untitled'; applyBrand(); });
+bind('sSub',v=>S.org.sub=v);
+bind('sSender',v=>S.sender=v.trim());
+bind('sToken',v=>S.pushover.token=v.trim());
+bind('sUser',v=>S.pushover.user=v.trim());
+bind('sPin',v=>S.pin=v.replace(/\D/g,''));
+
+$('logoFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image(); const rd=new FileReader();
+  rd.onload=()=>{ img.onload=()=>{
+      const size=256, cv=document.createElement('canvas'); cv.width=cv.height=size;
+      const x=cv.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,size,size);
+      const sc=Math.min(size/img.width,size/img.height)*0.86, w=img.width*sc, h=img.height*sc;
+      x.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+      S.org.logo=cv.toDataURL('image/png'); save(); renderSettings(); applyBrand(); toast('Logo updated');
+    }; img.src=rd.result; };
+  rd.readAsDataURL(f); e.target.value='';
+};
+$('logoRemove').onclick=()=>{ S.org.logo=null; save(); renderSettings(); applyBrand(); };
+
+$('testSend').onclick=async()=>{
+  if(!S.pushover.token||!S.pushover.user) return toast('Enter both keys first.');
+  const r=await pushover({token:S.pushover.token,user:S.pushover.user,title:`${S.org.name}: Test`,message:'This is a test. No action needed.',priority:'0'});
+  toast(r.ok?'Test sent. Check the Pushover app.':`Not sent: ${r.err}`, 4000);
+};
+
+$('presetApply').onclick=()=>{
+  const k=$('presetSel').value;
+  if(!confirm(`Replace your current codes with the “${k}” preset?`)) return;
+  S.codes=PRESETS[k](); save(); renderCodeList(); toast('Preset loaded');
+};
+$('addCode').onclick=()=>{ const c=C('New code','','','#2563eb',1,'persistent'); S.codes.push(c); save(); renderCodeList(); openEdit(c.id, true); };
+
+$('exportBtn').onclick=()=>{
+  const data={...S, history:[]};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`${S.org.name.replace(/[^\w]+/g,'-').toLowerCase()}-alert-setup.json`; a.click();
+};
+$('importFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  f.text().then(t=>{ const d=JSON.parse(t); if(!d.codes||!d.org) throw 0;
+    const keepSender=S.sender, keepHist=S.history; S={...DEFAULTS(),...d, sender:keepSender, history:keepHist};
+    save(); renderSettings(); applyBrand(); toast('Setup imported'); })
+  .catch(()=>toast('That file is not a valid setup file.'));
+  e.target.value='';
+};
+$('resetBtn').onclick=()=>{ if(confirm('Reset everything on this phone to defaults?')){ S=DEFAULTS(); save(); renderSettings(); applyBrand(); toast('Reset'); } };
+
+$('pinGo').onclick=()=>{ if($('pinIn').value===S.pin){ go._unlocked=true; go('settings'); } else toast('Wrong PIN'); };
+$('pinIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('pinGo').click(); });
+
+/* ---------- code editor ---------- */
+let editing=null, isNew=false;
+function openEdit(id, fresh=false){
+  editing={...S.codes.find(c=>c.id===id)}; isNew=fresh;
+  $('editHead').textContent = fresh?'New code':'Edit code';
+  $('eName').value=editing.name; $('eShort').value=editing.short; $('eInstr').value=editing.instructions;
+  $('eClear').checked=!!editing.isClear;
+  swatches($('eColors'), editing.color, c=>editing.color=c);
+  setPri(editing.priority);
+  $('eSound').innerHTML=SOUNDS.map(s=>`<option ${s===editing.sound?'selected':''}>${s}</option>`).join('');
+  showSheet('editSheet');
+}
+function setPri(v){ editing.priority=+v; $('ePri').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+v)); $('ePriHint').textContent=PRI_HINT[v]; }
+$('ePri').querySelectorAll('button').forEach(b=>b.onclick=()=>setPri(b.dataset.v));
+$('eSave').onclick=()=>{
+  editing.name=$('eName').value.trim()||'Untitled'; editing.short=$('eShort').value.trim();
+  editing.instructions=$('eInstr').value.trim(); editing.sound=$('eSound').value; editing.isClear=$('eClear').checked;
+  if(editing.isClear) S.codes.forEach(c=>{ if(c.id!==editing.id) c.isClear=false; });
+  S.codes=S.codes.map(c=>c.id===editing.id?editing:c); save(); renderCodeList(); hideSheet(); isNew=false;
+};
+$('eDelete').onclick=()=>{ if(!confirm(`Delete “${editing.name}”?`)) return; S.codes=S.codes.filter(c=>c.id!==editing.id); save(); renderCodeList(); hideSheet(); };
+const move=d=>{ const i=S.codes.findIndex(c=>c.id===editing.id), j=i+d; if(j<0||j>=S.codes.length) return;
+  [S.codes[i],S.codes[j]]=[S.codes[j],S.codes[i]]; save(); renderCodeList(); toast(d<0?'Moved up':'Moved down',1200); };
+$('eUp').onclick=()=>move(-1); $('eDown').onclick=()=>move(1);
+
+/* ---------- history ---------- */
+function renderHistory(){
+  $('histList').innerHTML = S.history.length ? S.history.map(h=>`
+    <div class="h"><b style="color:${h.color}">●</b> <b>${esc(h.name)}</b>${h.ok?'':' <span style="color:#dc2626">· not sent</span>'}
+    <small>${new Date(h.t).toLocaleString()}${h.loc?' · '+esc(h.loc):''}${h.err?' · '+esc(h.err):''}</small></div>`).join('')
+    : '<p style="color:var(--muted);margin:0">No alerts sent from this phone yet.</p>';
+}
+$('clearHist').onclick=()=>{ if(confirm('Clear history on this phone?')){ S.history=[]; save(); renderHistory(); } };
+
+$('openSettings').onclick=()=>go('settings');
+$('openHistory').onclick=()=>go('history');
+
+if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+renderHome();
+</script>
+</body>
+</html>
