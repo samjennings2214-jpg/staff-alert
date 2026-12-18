@@ -135,12 +135,20 @@ On an iPhone: tap the zip, tap **Download**, open it in the **Files** app and ta
 | `codetriage` | Code Triage |
 | `guestmed` | Guest Medical (spa) |
 | `pool` | Pool / Water (spa) |
+| `staffassist` | Staff Assist (spa) |
+| `disruptive` | Disruptive Guest (spa) |
+| `suspicious` | Suspicious Person (spa) |
+| `missing` | Missing Person (spa) |
+| `heat` | Heat Emergency (spa) |
+| `chemical` | Chemical / Gas Leak (spa) |
+| `power` | Power Outage (spa) |
+| `flood` | Water Leak / Flood (spa) |
 | `announce` | Announcements ("Attention please. A new announcement has been posted.") |
 
 **Which files for which preset:**
 - General workplace: lockdown, fire, hold, shelter, bomb, evacuate, medical, weather, allclear, announce
 - Hospital: codered, codesilver, lockdown, codeblack, codegray, codepink, codeorange, shelter, hold, codeblue, codetriage, allclear, announce
-- Spa: lockdown, fire, hold, shelter, bomb, guestmed, pool, allclear, announce
+- Spa: lockdown, fire, evacuate, missing, shelter, hold, bomb, chemical, guestmed, heat, pool, staffassist, disruptive, suspicious, weather, power, flood, allclear, announce
 
 ### Step 3: Switch the app to spoken sounds
 1. Open the app, tap the **gear** icon, then go to **Spoken announcements**.
@@ -170,7 +178,44 @@ The included files use a modern, natural-sounding computer voice. It's much more
 
 ---
 
-## Sending an announcement
+## Spa codes
+The **Spa / wellness** preset has 17 codes plus All Clear, with the most serious first:
+
+| Code | Priority | When to use it |
+|---|---|---|
+| Lockdown | Emergency | Threat inside or near the building |
+| Fire Emergency | Emergency | Fire or smoke |
+| Evacuate | Emergency | Everyone must leave now |
+| Missing Person | Emergency | A guest or child can't be found |
+| Shelter in Place | Emergency | Hazard outside |
+| Hold | High | Stay put, keep halls clear |
+| Bomb Threat | Emergency | Threat received or suspicious item |
+| Chemical / Gas Leak | Emergency | Chemical smell or spill, e.g. pool chemicals |
+| Guest Medical | High | A guest needs first aid |
+| Heat Emergency | High | Guest overheated in a sauna or steam room |
+| Pool / Water | High | Incident in the pool or hydrotherapy |
+| Staff Assist | High | **Discreet** call for help, e.g. a therapist uncomfortable with a guest |
+| Disruptive Guest | High | Aggressive or unwelcome person |
+| Suspicious Person | High | Someone acting suspiciously |
+| Severe Weather | High | Storm or tornado warning |
+| Power Outage | High | Lights or power out |
+| Water Leak / Flood | High | Leak or flooding |
+
+To load them, go to **Settings → Alert codes → Load a preset**, choose **Spa / wellness** and tap **Load**. Then tap **Use spoken sounds** again if you use them. If you uploaded sounds before this update, also upload the 8 new files to Pushover: staffassist, disruptive, suspicious, missing, heat, chemical, power and flood.
+
+## Other features
+
+**Quick locations.** When sending an alert, tap a location button instead of typing. Edit the list in **Settings → Quick locations**, one per line, e.g. "Treatment room 1", "Treatment room 2", "Couples suite".
+
+**Quick announcement messages.** In **Send announcement**, tap a ready-made message to fill it in, then edit it if needed. Edit the list in **Settings → Quick announcement messages**, one per line, as `Title | Message`.
+
+**Drill mode.** Turn this on in Settings for practice drills. Every alert is titled "DRILL" and starts with "THIS IS A DRILL", and a yellow bar on the home screen reminds you it's on. Turn it off when the drill is over.
+
+**Active alert banner.** After you send an alert, a colored banner at the top of the home screen shows what is active, when you sent it and where. It has a **Send All Clear** button. The banner only appears on the phone that sent the alert. Tap ✕ to dismiss it.
+
+**All Clear stops repeating alerts.** Emergency-priority alerts repeat every 30 seconds until acknowledged. Sending **All Clear** now also tells Pushover to stop any emergency alerts that are still repeating, on every phone.
+
+
 Use this for non-emergency messages to all staff, e.g. "Staff meeting moved to 3pm."
 
 1. On the home screen, tap **Send announcement**.

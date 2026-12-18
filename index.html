@@ -49,6 +49,20 @@ header.top{display:flex;align-items:center;gap:14px;padding:8px 0 18px}
 .annbtn .ic{width:40px;height:40px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
 .annbtn .ic svg{width:20px;height:20px}
 .annbtn b{display:block;font-size:15px}.annbtn small{color:var(--muted);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:500}
+.chips button:active{background:var(--panel)}
+.banner{border-radius:var(--radius);padding:14px;margin-bottom:14px;color:#fff;background:var(--c);display:flex;align-items:center;gap:12px}
+.banner .t{flex:1;min-width:0}.banner b{display:block;font-size:16px}.banner small{opacity:.9;font-size:12.5px}
+.banner button{background:#fff;color:var(--text);border-radius:10px;padding:9px 12px;font-weight:600;font-size:13px;flex:none}
+.drillbar{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px;text-align:center}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;width:51px;height:31px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#e5e7eb;border-radius:31px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s}
+.switch input:checked + span{background:#f59e0b}
+.switch input:checked + span:before{transform:translateX(20px)}
 .allclear{margin-top:12px;width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff}
 .allclear .bar{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .note{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.5}
@@ -119,6 +133,8 @@ textarea.in{min-height:80px;resize:vertical}
       <button class="iconbtn" id="openHistory" aria-label="History"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
       <button class="iconbtn" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </header>
+    <div class="drillbar" id="drillBar" style="display:none">DRILL MODE: alerts are marked as a drill</div>
+    <div id="activeBanner"></div>
     <div class="status" id="status"></div>
     <button class="annbtn" id="openAnnounce"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg></span><span><b>Send announcement</b><small>Write your own message to all staff</small></span></button>
     <div class="section-title">Alert codes</div>
@@ -193,6 +209,23 @@ textarea.in{min-height:80px;resize:vertical}
     </div>
 
     <div class="card">
+      <div class="toggle"><div><h3>Drill mode</h3><p class="desc" style="margin:0">Marks every alert “DRILL” so staff know it is practice. Turn off when finished.</p></div>
+      <label class="switch"><input type="checkbox" id="sDrill"><span></span></label></div>
+    </div>
+
+    <div class="card">
+      <h3>Quick locations</h3>
+      <p class="desc">One per line. They appear as buttons when sending an alert, so location is one tap.</p>
+      <textarea class="in" id="sLocs" rows="6"></textarea>
+    </div>
+
+    <div class="card">
+      <h3>Quick announcement messages</h3>
+      <p class="desc">One per line, as <b>Title | Message</b>. They appear as buttons when sending an announcement.</p>
+      <textarea class="in" id="sTpls" rows="6"></textarea>
+    </div>
+
+    <div class="card">
       <h3>Settings lock</h3>
       <p class="desc">Require a PIN to open Settings, so staff can send alerts but not change them.</p>
       <label class="f" for="sPin">PIN (leave blank for none)</label>
@@ -238,7 +271,8 @@ textarea.in{min-height:80px;resize:vertical}
   <h2 id="sendTitle"></h2>
   <p class="sub" id="sendInstr"></p>
   <label class="f" for="sendLoc">Location</label>
-  <input class="in" id="sendLoc" placeholder="e.g. 3rd floor, east wing">
+  <input class="in" id="sendLoc" placeholder="e.g. Treatment room 4">
+  <div class="chips" id="locChips"></div>
   <label class="f" for="sendNote">Details (optional)</label>
   <textarea class="in" id="sendNote" placeholder="Anything staff should know"></textarea>
   <button class="hold" id="holdBtn"><div class="fill" id="holdFill"></div><span id="holdLabel">Hold to send</span></button>
@@ -250,6 +284,8 @@ textarea.in{min-height:80px;resize:vertical}
   <div class="grab"></div>
   <h2>Announcement</h2>
   <p class="sub">Sends your own message to all staff. Use alert codes for emergencies.</p>
+  <label class="f">Quick messages</label>
+  <div class="chips" id="tplChips"></div>
   <label class="f" for="annTitle">Title</label>
   <input class="in" id="annTitle" placeholder="e.g. Staff meeting moved">
   <label class="f" for="annMsg">Message</label>
@@ -313,6 +349,8 @@ const C = (name, short, instructions, color, priority, sound='siren', isClear=fa
   ({id:uid(), name, short, instructions, color, priority, sound, isClear});
 
 const L = (...lines) => lines.map((l,i)=>`${i+1}. ${l}`).join('\n');
+const SPA_ORDER = list => { const order=['Lockdown','Fire Emergency','Evacuate','Missing Person','Shelter in Place','Hold','Bomb Threat','Chemical / Gas Leak','Guest Medical','Heat Emergency','Pool / Water','Staff Assist','Disruptive Guest','Suspicious Person','Severe Weather','Power Outage','Water Leak / Flood','All Clear'];
+  return list.sort((a,b)=>order.indexOf(a.name)-order.indexOf(b.name)); };
 const PRESETS = {
   'General workplace': () => [
     C('Lockdown','Threat inside or near building', L(
@@ -417,7 +455,7 @@ const PRESETS = {
       'The code has been resolved.',
       'Resume normal operations.'),'#16a34a',0,'magic',true),
   ],
-  'Spa / wellness': () => [
+  'Spa / wellness': () => SPA_ORDER([
     C('Lockdown','Threat inside or near building', L(
       'Calmly guide your guest into the nearest treatment room and lock the door.',
       'Dim the lights, close blinds and silence phones and music.',
@@ -448,10 +486,61 @@ const PRESETS = {
       'Lifeguard or trained staff respond to the pool now.',
       'Clear all guests from the water.',
       'Bring the first aid kit and AED to the poolside.'),'#0d9488',1,'persistent'),
+    C('Evacuate','Leave the building now', L(
+      'Calmly stop all services and help guests up. Robes and slippers are fine.',
+      'Leave by the nearest safe exit. Check treatment rooms, saunas, steam rooms and locker rooms on the way.',
+      'Bring the guest list or schedule if it is within reach.',
+      'Go to the assembly point and check in so every guest and staff member is accounted for.',
+      'Do not re-enter until an All Clear is sent.'),'#7c3aed',2,'siren'),
+    C('Staff Assist','Discreet help needed', L(
+      'A team member needs help right away at the location in this alert. It may be an uncomfortable or unsafe situation with a guest.',
+      'The nearest manager or available staff member go there now. Knock and enter calmly.',
+      'Do not discuss it in front of guests.',
+      'The staff member is not left alone with the guest. A manager follows up.'),'#db2777',1,'persistent'),
+    C('Disruptive Guest','Aggressive or unwelcome person', L(
+      'Manager and available staff go to the location in this alert. Keep a safe distance.',
+      'Speak calmly. Do not argue, touch or block the person in.',
+      'Move other guests away from the area.',
+      'If the person becomes violent, everyone moves to safety and the manager decides on next steps.'),'#64748b',1,'persistent'),
+    C('Suspicious Person','Someone acting suspiciously', L(
+      'Do not approach the person.',
+      'Note their description, location and direction of travel and share it with the manager.',
+      'Keep guests in treatment rooms and private areas until the manager gives an update.',
+      'Be ready for a Lockdown if the situation escalates.'),'#475569',1,'persistent'),
+    C('Missing Person','Guest or child cannot be found', L(
+      'Every available staff member searches their own area now: treatment rooms, saunas, steam rooms, pools, locker rooms and restrooms.',
+      'Watch all exits. Do not let anyone matching the description leave without checking.',
+      'Check the pool and water areas first if a child is missing.',
+      'Report back to the manager as soon as your area is clear.'),'#ca8a04',2,'siren'),
+    C('Heat Emergency','Sauna or steam room incident', L(
+      'Trained staff go to the location in this alert with the first aid kit and AED.',
+      'Help the guest out of the heat to a cool area. Lay them down with legs raised if they are dizzy.',
+      'Give sips of cool water if they are fully alert. Cool them with damp towels.',
+      'Turn off the sauna or steam room and keep other guests out.'),'#ea580c',1,'persistent'),
+    C('Chemical / Gas Leak','Chemical smell or spill', L(
+      'Move guests and staff away from the area immediately. Do not touch the spill.',
+      'Do not switch lights or equipment on or off near a gas smell.',
+      'Open doors to the outside only if it is safe and on your way out.',
+      'Be ready to evacuate. The manager will decide on next steps.'),'#0d9488',2,'siren'),
+    C('Power Outage','Lights or power are out', L(
+      'Stay calm and stay with your guest. Use your phone light if needed.',
+      'Stop any treatment that uses heat, water or electrical equipment.',
+      'Help guests out of pools, saunas and steam rooms carefully.',
+      'Wait for instructions from the manager.'),'#334155',1,'persistent'),
+    C('Water Leak / Flood','Leak or flooding', L(
+      'Move guests away from the water and keep them off wet floors.',
+      'Turn off nearby electrical equipment only if you can do it without touching water.',
+      'Move towels, linens and products off the floor if it is safe.',
+      'Tell the manager the exact location and how fast it is spreading.'),'#0284c7',1,'persistent'),
+    C('Severe Weather','Take cover', L(
+      'Bring everyone in from outdoor areas, pools and patios.',
+      'Move guests to the designated shelter area, away from windows and glass.',
+      'Hand out robes or towels so guests are covered and comfortable.',
+      'Stay until an All Clear is sent.'),'#475569',1,'persistent'),
     C('All Clear','Normal operations resume', L(
       'The situation has been resolved.',
       'Resume normal operations and check in on your guests.'),'#16a34a',0,'magic',true),
-  ],
+  ]),
 };
 
 // Spoken announcement file for each code name (upload these names to Pushover).
@@ -459,19 +548,33 @@ const VOICE_BY_NAME = {
   'lockdown':'lockdown','fire emergency':'fire','hold':'hold','shelter in place':'shelter','bomb threat':'bomb',
   'evacuate':'evacuate','medical emergency':'medical','severe weather':'weather','all clear':'allclear',
   'code red':'codered','code silver':'codesilver','code black':'codeblack','code gray':'codegray','code pink':'codepink',
-  'code orange':'codeorange','code blue':'codeblue','code triage':'codetriage','guest medical':'guestmed','pool / water':'pool'
+  'code orange':'codeorange','code blue':'codeblue','code triage':'codetriage','guest medical':'guestmed','pool / water':'pool',
+  'staff assist':'staffassist','disruptive guest':'disruptive','suspicious person':'suspicious','missing person':'missing',
+  'heat emergency':'heat','chemical / gas leak':'chemical','power outage':'power','water leak / flood':'flood'
 };
 
+const DEFAULT_LOCATIONS = ['Front desk','Lobby','Treatment room','Locker room (women)','Locker room (men)','Pool','Sauna / steam room','Relaxation lounge','Parking lot'];
+const DEFAULT_TEMPLATES = [
+  {title:'Staff meeting', msg:'Quick staff meeting at the front desk in 10 minutes.'},
+  {title:'Running behind', msg:'The schedule is running about 15 minutes behind. Please adjust your next appointments.'},
+  {title:'Front desk help', msg:'Front desk needs an extra pair of hands, please come up if you are free.'},
+  {title:'Closing early', msg:'We are closing early today. Please finish your current guests and check with your manager.'},
+];
 const DEFAULTS = () => ({
   org:{name:'Your Organization', sub:'Staff alert system', logo:null, accent:'#111318'},
   sender:'', pushover:{token:'', user:''}, pin:'', announce:{sound:'pushover'},
-  codes: PRESETS['General workplace'](), history:[]
+  codes: PRESETS['General workplace'](), history:[],
+  locations: DEFAULT_LOCATIONS.slice(), templates: DEFAULT_TEMPLATES.map(t=>({...t})), drill:false, active:null
 });
 
 const KEY='staff-alert-v1';
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || DEFAULTS(); } catch { S = DEFAULTS(); }
 S.announce = S.announce || {sound:'pushover'};
+if(!Array.isArray(S.locations)) S.locations = DEFAULT_LOCATIONS.slice();
+if(!Array.isArray(S.templates)) S.templates = DEFAULT_TEMPLATES.map(t=>({...t}));
+S.drill = !!S.drill; S.active = S.active || null;
+const TAG='staffalert';
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -508,7 +611,15 @@ function renderHome(){
   $('status').innerHTML = ready
     ? `<span class="dot"></span>Ready to alert staff${S.sender?` · sending as ${esc(S.sender)}`:''}`
     : `<span class="dot off"></span>Not set up yet. Add your Pushover keys in Settings.`;
-  const main = S.codes.filter(c=>!c.isClear), clear = S.codes.find(c=>c.isClear);
+  $('drillBar').style.display = S.drill ? '' : 'none';
+  const clearCode = S.codes.find(c=>c.isClear);
+  if(S.active){
+    const a=S.active, tm=new Date(a.t).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+    $('activeBanner').innerHTML = `<div class="banner" style="--c:${a.color}"><div class="t"><b>${a.drill?'DRILL · ':''}${esc(a.name)} active</b><small>Sent from this phone at ${tm}${a.loc?' · '+esc(a.loc):''}</small></div>${clearCode?'<button id="bannerClear">Send All Clear</button>':''}<button id="bannerHide" aria-label="Dismiss">✕</button></div>`;
+    if(clearCode) $('bannerClear').onclick=()=>openSend(clearCode.id);
+    $('bannerHide').onclick=()=>{ S.active=null; save(); renderHome(); };
+  } else $('activeBanner').innerHTML='';
+  const main = S.codes.filter(c=>!c.isClear), clear = clearCode;
   $('codeGrid').innerHTML = main.map(c=>`
     <button class="code" style="--c:${c.color}" data-id="${c.id}">
       <span class="pri">${PRI_LABEL[c.priority]}</span>
@@ -533,7 +644,9 @@ function openSend(id){
   sending = S.codes.find(c=>c.id===id);
   $('sendTitle').textContent = sending.name;
   $('sendInstr').textContent = sending.instructions || sending.short || '';
-  $('sendLoc').value=''; $('sendNote').value='';
+  $('sendLoc').value = (sending.isClear && S.active && S.active.loc) ? S.active.loc : ''; $('sendNote').value='';
+  $('locChips').innerHTML = S.locations.map(l=>`<button type="button">${esc(l)}</button>`).join('');
+  $('locChips').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ $('sendLoc').value=S.locations[i]; });
   const h=$('holdBtn'); h.style.setProperty('--c', sending.color);
   $('holdLabel').textContent = `Hold to send ${sending.name}`;
   showSheet('sendSheet');
@@ -552,14 +665,13 @@ function makeHold(btn, fill, onDone){
 makeHold($('holdBtn'), $('holdFill'), ()=>doSend());
 makeHold($('annHold'), $('annFill'), ()=>doAnnounce());
 
-async function pushover(payload){
+async function pushover(payload, url='https://api.pushover.net/1/messages.json'){
   const fd = new FormData();
   Object.entries(payload).forEach(([k,v])=>fd.append(k,v));
-  const url='https://api.pushover.net/1/messages.json';
   try{
     const r = await fetch(url,{method:'POST',body:fd});
     const j = await r.json().catch(()=>({}));
-    if(r.ok && j.status===1) return {ok:true};
+    if(r.ok && j.status===1) return {ok:true, receipt:j.receipt};
     return {ok:false, err:(j.errors||[]).join(' ') || `Error ${r.status}`};
   }catch(e){
     // If the browser blocks reading the reply, send anyway without reading it.
@@ -573,19 +685,22 @@ async function doSend(){
   if(!S.pushover.token || !S.pushover.user){ toast('Add your Pushover keys in Settings first.'); return; }
   const loc=$('sendLoc').value.trim(), note=$('sendNote').value.trim();
   const lines=[];
+  if(S.drill) lines.push('⚠️ THIS IS A DRILL. Follow the steps as practice.');
   if(loc) lines.push(`📍 ${loc}`);
   if(note) lines.push(note);
   if(c.instructions) lines.push(c.instructions);
   if(S.sender) lines.push(`— ${S.sender}`);
   const p={ token:S.pushover.token, user:S.pushover.user,
-    title:`${S.org.name}: ${c.name.toUpperCase()}`.slice(0,250), message: (lines.join('\n\n') || c.name).slice(0,1024),
+    title:`${S.drill?'DRILL · ':''}${S.org.name}: ${c.name.toUpperCase()}`.slice(0,250), message: (lines.join('\n\n') || c.name).slice(0,1024),
     priority:String(c.priority), sound:c.sound||'siren' };
-  if(c.priority==2){ p.retry='30'; p.expire='600'; }
+  if(c.priority==2){ p.retry='30'; p.expire='600'; p.tags=TAG; }
   $('holdLabel').textContent='Sending…';
+  if(c.isClear) await pushover({token:S.pushover.token}, `https://api.pushover.net/1/receipts/cancel_by_tag/${TAG}.json`);
   const res = await pushover(p);
+  if(res.ok){ S.active = c.isClear ? null : {name:c.name, color:c.color, t:Date.now(), loc, drill:S.drill}; }
   S.history.unshift({t:Date.now(), name:c.name, color:c.color, loc, note, ok:res.ok, err:res.err||''});
   S.history = S.history.slice(0,200); save();
-  if(res.ok){ hideSheet(); toast(res.unconfirmed ? `${c.name} sent` : `${c.name} sent to staff`); }
+  if(res.ok){ hideSheet(); renderHome(); scrollTo({top:0,behavior:'smooth'}); toast(c.isClear ? 'All Clear sent. Repeating alerts stopped.' : (res.unconfirmed ? `${c.name} sent` : `${c.name} sent to staff`)); }
   else { $('holdLabel').textContent=`Hold to send ${c.name}`; toast(`Not sent: ${res.err}`, 5000); }
 }
 
@@ -593,7 +708,9 @@ async function doSend(){
 let annPri=0;
 function setAnnPri(v){ annPri=+v; $('annPri').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===annPri)); $('annPriHint').textContent=PRI_HINT[annPri]; }
 $('annPri').querySelectorAll('button').forEach(b=>b.onclick=()=>setAnnPri(b.dataset.v));
-$('openAnnounce').onclick=()=>{ $('annTitle').value=''; $('annMsg').value=''; setAnnPri(0); $('annLabel').textContent='Hold to send announcement'; showSheet('annSheet'); };
+$('openAnnounce').onclick=()=>{ $('annTitle').value=''; $('annMsg').value=''; setAnnPri(0);
+  $('tplChips').innerHTML = S.templates.map(t=>`<button type="button">${esc(t.title)}</button>`).join('') || '<small style="color:var(--muted)">Add quick messages in Settings.</small>';
+  $('tplChips').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ $('annTitle').value=S.templates[i].title; $('annMsg').value=S.templates[i].msg; }); $('annLabel').textContent='Hold to send announcement'; showSheet('annSheet'); };
 $('annCancel').onclick=hideSheet;
 async function doAnnounce(){
   if(!S.pushover.token || !S.pushover.user){ toast('Add your Pushover keys in Settings first.'); return; }
@@ -638,6 +755,9 @@ function renderSettings(){
   swatches($('accentSw'), S.org.accent, c=>{ S.org.accent=c; save(); applyBrand(); });
   $('presetSel').innerHTML = Object.keys(PRESETS).map(k=>`<option>${esc(k)}</option>`).join('');
   renderCodeList(); renderVoiceStatus();
+  $('sDrill').checked = S.drill;
+  $('sLocs').value = S.locations.join('\n');
+  $('sTpls').value = S.templates.map(t=>`${t.title} | ${t.msg}`).join('\n');
 }
 function renderCodeList(){
   $('codeList').innerHTML = S.codes.map(c=>`
@@ -654,6 +774,9 @@ bind('sSub',v=>S.org.sub=v);
 bind('sSender',v=>S.sender=v.trim());
 bind('sToken',v=>S.pushover.token=v.trim());
 bind('sUser',v=>S.pushover.user=v.trim());
+$('sDrill').onchange=e=>{ S.drill=e.target.checked; save(); toast(S.drill?'Drill mode on':'Drill mode off'); };
+bind('sLocs',v=>S.locations=v.split('\n').map(x=>x.trim()).filter(Boolean));
+bind('sTpls',v=>S.templates=v.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{ const i=x.indexOf('|'); return i<0?{title:x,msg:x}:{title:x.slice(0,i).trim(),msg:x.slice(i+1).trim()}; }).filter(t=>t.title&&t.msg));
 bind('sPin',v=>S.pin=v.replace(/\D/g,''));
 
 $('logoFile').onchange=e=>{

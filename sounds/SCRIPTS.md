@@ -24,3 +24,11 @@ The words in each sound file. Read these aloud to record your own versions with 
 | `guestmed` | Attention staff. Guest medical emergency. First aid trained staff, please respond to the location in the alert. Keep the area calm and private. |
 | `pool` | Attention staff. Pool emergency. Pool emergency. Trained staff, please respond to the pool now, and clear the water. |
 | `announce` | Attention please. A new announcement has been posted. Please check your phone. |
+| `staffassist` | Attention staff. Staff assistance needed. A manager or available team member, please go to the location in the alert right away. |
+| `disruptive` | Attention staff. Disruptive guest. Manager and available staff, please go to the location in the alert. Keep a safe distance, and move other guests away. |
+| `suspicious` | Attention staff. Suspicious person reported. Do not approach. Keep guests in private areas, and wait for an update from the manager. |
+| `missing` | Attention all staff. Missing person. Missing person. Please search your area now, and check the pools and water areas first. Watch all exits. |
+| `heat` | Attention staff. Heat emergency. Trained staff, please respond to the location in the alert. Move the guest to a cool area, and keep others out of the heat. |
+| `chemical` | Attention all staff. Chemical or gas leak. Move everyone away from the area now. Do not touch the spill, and be ready to evacuate. |
+| `power` | Attention staff. Power outage. Please stay with your guests, stop any heat or water treatments, and wait for instructions. |
+| `flood` | Attention staff. Water leak. Please keep guests away from the water and off wet floors, and report the location to the manager. |
