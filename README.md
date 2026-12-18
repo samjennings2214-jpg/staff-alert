@@ -88,6 +88,16 @@ The app must be online at an `https://` address so iPhones can add it to the hom
 
 ---
 
+## Spoken announcements (custom sounds)
+Each code can play a spoken announcement, e.g. "Attention. Lockdown. Lockdown. Lockdown.", instead of a siren.
+
+1. **Make the audio.** Record it in Voice Memos or use a text-to-speech website. Save it as an **MP3 under 30 seconds and 500 KB**. Short and clear works best.
+2. **Upload it to Pushover.** On pushover.net, find **Custom Sounds** on your dashboard, upload the file and give it a short name, e.g. `lockdown`.
+3. **Use it in the app.** Go to **Settings → Alert codes**, tap the code, set **Sound** to **Custom sound (announcement)…** and type the same name. Tap **Save**.
+4. **Test it.** Send the code with your phone on silent. With critical alerts on, it plays aloud. Emergency codes repeat it every 30 seconds until someone taps **Acknowledge**.
+
+Custom sounds belong to the Pushover account that uploaded them. If staff use their own Pushover accounts in a group and don't hear your announcement, ask them to update the Pushover app, or upload the same sounds to their accounts.
+
 ## Sending an alert
 Tap a code, optionally add the location and details, then **press and hold** the colored button for about a second. The hold prevents accidental sends. Use **All Clear** when the situation is over.
 
