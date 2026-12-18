@@ -56,7 +56,15 @@ header.top{display:flex;align-items:center;gap:14px;padding:8px 0 18px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:500}
 .chips button:active{background:var(--panel)}
-.banner{border-radius:var(--radius);padding:14px;margin-bottom:14px;color:#fff;background:var(--c);display:flex;align-items:center;gap:12px}
+.banner{border-radius:var(--radius);padding:14px;margin-bottom:14px;color:#fff;background:var(--c)}
+.banner .top{display:flex;align-items:flex-start;gap:12px}
+.banner .acts{display:flex;gap:8px;margin-top:12px}.banner .acts button{flex:1}
+.banner .ack{margin-top:10px;font-size:13px;background:rgba(255,255,255,.18);border-radius:10px;padding:8px 10px}
+.rep-h{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;font-size:13px;line-height:1.45}
+.rep-h b{font-size:14px}.rep-h small{color:var(--muted)}
+.linkrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.linkrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkrow button{background:var(--panel);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12px}
 .banner .t{flex:1;min-width:0}.banner b{display:block;font-size:16px}.banner small{opacity:.9;font-size:12.5px}
 .banner button{background:#fff;color:var(--text);border-radius:10px;padding:9px 12px;font-weight:600;font-size:13px;flex:none}
 .drillbar{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px;text-align:center}
@@ -120,7 +128,7 @@ textarea.in{min-height:80px;resize:vertical}
 .hist .h:last-child{border:0}
 .hist .h b{font-size:14px}
 .hist .h small{color:var(--muted);display:block;margin-top:2px}
-.toast{position:fixed;left:50%;bottom:calc(var(--safe-bottom) + 24px);transform:translate(-50%,30px);opacity:0;background:var(--text);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;z-index:40;transition:all .25s;max-width:90vw;text-align:center}
+.toast{pointer-events:none;position:fixed;left:50%;top:calc(var(--safe-top) + 12px);transform:translate(-50%,-30px);opacity:0;background:var(--text);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;font-weight:500;z-index:40;transition:all .25s;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .lock{max-width:320px;margin:60px auto;text-align:center}
 .pin{letter-spacing:.5em;text-align:center;font-size:22px}
@@ -142,8 +150,11 @@ textarea.in{min-height:80px;resize:vertical}
     <div class="status" id="status"></div>
     <button class="annbtn" id="openAnnounce"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg></span><span><b>Send announcement</b><small>Write your own message to all staff</small></span></button>
     <button class="annbtn" id="openQuick"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span><b>Quick sounds</b><small>Play a short spoken message on staff phones</small></span></button>
+    <div id="pinWrap" style="display:none"><div class="section-title">Pinned</div><div class="grid" id="pinGrid"></div></div>
     <div class="section-title">Alert codes</div>
+    <input class="in" id="codeSearch" type="search" placeholder="Search codes" style="margin-bottom:12px;display:none">
     <div class="grid" id="codeGrid"></div>
+    <p class="hint" id="noMatch" style="display:none;text-align:center">No codes match.</p>
     <button class="allclear" id="allClearBtn"></button>
     <p class="note" id="footNote">Internal staff notification only.<br>This app does not contact 911 or any emergency service.</p>
   </section>
@@ -231,6 +242,17 @@ textarea.in{min-height:80px;resize:vertical}
     </div>
 
     <div class="card">
+      <h3>Siri &amp; Shortcuts</h3>
+      <p class="desc">Each link opens the app straight to that alert, ready to send. You still hold the button to send, so Siri can't send by accident. In the <b>Shortcuts</b> app: tap <b>+</b>, add <b>Open URLs</b>, paste a link, and name the shortcut, e.g. “Lockdown”. Then say “Hey Siri, Lockdown”, or add it to your Home Screen or Action button.</p>
+      <div class="list" id="siriList"></div>
+    </div>
+
+    <div class="card">
+      <div class="toggle"><div><h3>Incident report after All Clear</h3><p class="desc" style="margin:0">Opens a short report form after you send All Clear, saved in History for your records.</p></div>
+      <label class="switch"><input type="checkbox" id="sReport"><span></span></label></div>
+    </div>
+
+    <div class="card">
       <h3>Quick sounds</h3>
       <p class="desc">One per line, as <b>Label | Pushover sound name | Message | Priority</b> (0 normal, 1 high). Upload each sound name to Pushover first.</p>
       <textarea class="in" id="sQuick" rows="8"></textarea>
@@ -264,6 +286,12 @@ textarea.in{min-height:80px;resize:vertical}
   <section class="page" id="history">
     <button class="back" data-go="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
     <h1 style="margin:0 0 16px;font-size:28px;letter-spacing:-.02em">Sent from this phone</h1>
+    <div class="row" style="margin-bottom:14px"><button class="btn" id="exportCsv">Export log (spreadsheet)</button><button class="btn" id="newReport" style="flex:none">+ Report</button></div>
+    <div class="section-title" style="margin-top:0">Drill tracker</div>
+    <div class="card hist" id="drillList"></div>
+    <div class="section-title">Incident reports</div>
+    <div id="repList"></div>
+    <div class="section-title">Alerts and messages</div>
     <div class="card hist" id="histList"></div>
     <button class="btn full danger" id="clearHist">Clear history</button>
   </section>
@@ -294,6 +322,34 @@ textarea.in{min-height:80px;resize:vertical}
   <textarea class="in" id="sendNote" placeholder="Anything staff should know"></textarea>
   <button class="hold" id="holdBtn"><div class="fill" id="holdFill"></div><span id="holdLabel">Hold to send</span></button>
   <button class="btn full" id="sendCancel">Cancel</button>
+</div>
+
+<!-- UPDATE SHEET -->
+<div class="sheet" id="updSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h2 id="updTitle">Send update</h2>
+  <p class="sub">Sends a follow-up to all staff about the active alert. It does not repeat like an emergency alert.</p>
+  <label class="f" for="updMsg">Update</label>
+  <textarea class="in" id="updMsg" placeholder="e.g. Person left through the north exit. Stay in place until All Clear."></textarea>
+  <div class="chips" id="updChips"></div>
+  <button class="hold" id="updHold"><div class="fill" id="updFill"></div><span id="updLabel">Hold to send update</span></button>
+  <button class="btn full" id="updCancel">Cancel</button>
+</div>
+
+<!-- INCIDENT REPORT SHEET -->
+<div class="sheet" id="repSheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h2>Incident report</h2>
+  <p class="sub" id="repSub"></p>
+  <label class="f" for="repWhat">What happened?</label>
+  <textarea class="in" id="repWhat" placeholder="Short description"></textarea>
+  <label class="f">Was anyone hurt?</label>
+  <div class="seg" id="repHurt"><button data-v="No" class="on">No</button><button data-v="Yes">Yes</button><button data-v="Unsure">Unsure</button></div>
+  <label class="f" for="repActions">Actions taken</label>
+  <textarea class="in" id="repActions" placeholder="e.g. Guests moved to lounge, manager checked area"></textarea>
+  <label class="f" for="repFollow">Follow-up needed</label>
+  <input class="in" id="repFollow" placeholder="e.g. Replace broken lock, call guest tomorrow">
+  <div class="row" style="margin-top:18px"><button class="btn" id="repSkip">Skip</button><button class="btn primary" id="repSave">Save report</button></div>
 </div>
 
 <!-- QUICK SOUNDS SHEET -->
@@ -353,6 +409,7 @@ textarea.in{min-height:80px;resize:vertical}
     <input class="in" id="eCustom" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. lockdown">
     <p class="hint">Type the name exactly as you named the sound on pushover.net under Custom Sounds. Use a spoken announcement (MP3, under 30 seconds and 500 KB) so staff hear what is happening. Emergency codes repeat it until acknowledged.</p>
   </div>
+  <label class="f" style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="ePin"> Pin to the top of the home screen</label>
   <label class="f" style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="eClear"> This is an “All clear” code (shown as the wide button)</label>
   <div class="row" style="margin-top:18px">
     <button class="btn danger" id="eDelete">Delete</button>
@@ -655,6 +712,9 @@ if(!Array.isArray(S.staff)) S.staff = [];
 const spokenOn = () => S.announce.sound==='announce';
 S.drill = !!S.drill; S.active = S.active || null;
 const TAG='staffalert';
+const HIST_MAX=1000;
+if(!Array.isArray(S.reports)) S.reports=[];
+if(S.reportPrompt===undefined) S.reportPrompt=true;
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -695,18 +755,31 @@ function renderHome(){
   const clearCode = S.codes.find(c=>c.isClear);
   if(S.active){
     const a=S.active, tm=new Date(a.t).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
-    $('activeBanner').innerHTML = `<div class="banner" style="--c:${a.color}"><div class="t"><b>${a.drill?'DRILL · ':''}${esc(a.name)} active</b><small>Sent from this phone at ${tm}${a.loc?' · '+esc(a.loc):''}</small></div>${clearCode?'<button id="bannerClear">Send All Clear</button>':''}<button id="bannerHide" aria-label="Dismiss">✕</button></div>`;
+    $('activeBanner').innerHTML = `<div class="banner" style="--c:${a.color}">
+      <div class="top"><div class="t"><b>${a.drill?'DRILL · ':''}${esc(a.name)} active</b><small><span id="activeFor">${elapsed(a.t)}</span> · sent at ${tm}${a.loc?' · '+esc(a.loc):''}${a.updates?` · ${a.updates} update${a.updates>1?'s':''}`:''}</small></div><button id="bannerHide" aria-label="Dismiss">✕</button></div>
+      <div class="ack" id="ackLine" style="${a.receipt?'':'display:none'}">${ackText(a)}</div>
+      <div class="acts"><button id="bannerUpdate">Send update</button>${clearCode?'<button id="bannerClear">Send All Clear</button>':''}</div></div>`;
     if(clearCode) $('bannerClear').onclick=()=>openSend(clearCode.id);
+    $('bannerUpdate').onclick=openUpdate;
+    if(a.receipt && !a.ack) pollAck();
     $('bannerHide').onclick=()=>{ S.active=null; save(); renderHome(); };
   } else $('activeBanner').innerHTML='';
-  const main = S.codes.filter(c=>!c.isClear), clear = clearCode;
-  $('codeGrid').innerHTML = main.map(c=>`
+  const clear = clearCode;
+  const tile = c=>`
     <button class="code" style="--c:${c.color}" data-id="${c.id}">
       <span class="pri">${PRI_LABEL[c.priority]}</span>
       <span class="bar"></span>
       <span><div class="name">${esc(c.name)}</div><div class="short">${esc(c.short)}</div></span>
-    </button>`).join('');
-  $('codeGrid').querySelectorAll('.code').forEach(b=>b.onclick=()=>openSend(b.dataset.id));
+    </button>`;
+  const pinned = S.codes.filter(c=>c.pinned && !c.isClear);
+  $('pinWrap').style.display = pinned.length ? '' : 'none';
+  $('pinGrid').innerHTML = pinned.map(tile).join('');
+  const q = $('codeSearch').value.trim().toLowerCase();
+  const main = S.codes.filter(c=>!c.isClear && !c.pinned && (!q || (c.name+' '+c.short).toLowerCase().includes(q)));
+  $('codeSearch').style.display = S.codes.length > 10 ? '' : 'none';
+  $('noMatch').style.display = (q && !main.length) ? '' : 'none';
+  $('codeGrid').innerHTML = main.map(tile).join('');
+  document.querySelectorAll('#codeGrid .code, #pinGrid .code').forEach(b=>b.onclick=()=>openSend(b.dataset.id));
   const ac=$('allClearBtn');
   if(clear){ ac.style.display=''; ac.style.setProperty('--c',clear.color); ac.innerHTML=`<span class="bar"></span>${esc(clear.name)}`; ac.onclick=()=>openSend(clear.id); }
   else ac.style.display='none';
@@ -777,10 +850,12 @@ async function doSend(){
   $('holdLabel').textContent='Sending…';
   if(c.isClear) await pushover({token:S.pushover.token}, `https://api.pushover.net/1/receipts/cancel_by_tag/${TAG}.json`);
   const res = await pushover(p);
-  if(res.ok){ S.active = c.isClear ? null : {name:c.name, color:c.color, t:Date.now(), loc, drill:S.drill}; }
-  S.history.unshift({t:Date.now(), name:c.name, color:c.color, loc, note, ok:res.ok, err:res.err||''});
-  S.history = S.history.slice(0,200); save();
-  if(res.ok){ hideSheet(); renderHome(); scrollTo({top:0,behavior:'smooth'}); toast(c.isClear ? 'All Clear sent. Repeating alerts stopped.' : (res.unconfirmed ? `${c.name} sent` : `${c.name} sent to staff`)); }
+  const wasActive = S.active;
+  if(res.ok){ S.active = c.isClear ? null : {name:c.name, color:c.color, t:Date.now(), loc, drill:S.drill, receipt:res.receipt||null, ack:null, updates:0}; }
+  S.history.unshift({t:Date.now(), name:c.name, color:c.color, loc, note, ok:res.ok, err:res.err||'', code:c.name, drill:S.drill});
+  S.history = S.history.slice(0,HIST_MAX); save();
+  if(res.ok){ hideSheet(); renderHome(); scrollTo({top:0,behavior:'smooth'}); toast(c.isClear ? 'All Clear sent. Repeating alerts stopped.' : (res.unconfirmed ? `${c.name} sent` : `${c.name} sent to staff`));
+    if(c.isClear && wasActive && S.reportPrompt!==false) setTimeout(()=>openReport(wasActive), 900); }
   else { $('holdLabel').textContent=`Hold to send ${c.name}`; toast(`Not sent: ${res.err}`, 5000); }
 }
 
@@ -803,7 +878,7 @@ async function doAnnounce(){
   $('annLabel').textContent='Sending…';
   const res=await pushover(p);
   S.history.unshift({t:Date.now(), name:'📣 '+title, color:S.org.accent, loc:'', note:msg, ok:res.ok, err:res.err||''});
-  S.history=S.history.slice(0,200); save();
+  S.history=S.history.slice(0,HIST_MAX); save();
   if(res.ok){ hideSheet(); toast('Announcement sent'); }
   else { $('annLabel').textContent='Hold to send announcement'; toast(`Not sent: ${res.err}`,5000); }
 }
@@ -815,7 +890,7 @@ async function sendQuick(q, to, note){
     message:body.join('\n\n').slice(0,1024), priority:String(q.pri||0), sound:q.sound });
   const who = to===S.pushover.user ? '' : ' → '+((S.staff.find(x=>x.key===to)||{}).name||'');
   S.history.unshift({t:Date.now(), name:'🔊 '+q.label+who, color:S.org.accent, loc:note, note:'', ok:res.ok, err:res.err||''});
-  S.history=S.history.slice(0,200); save(); return res;
+  S.history=S.history.slice(0,HIST_MAX); save(); return res;
 }
 let armed=-1, armTimer=0;
 $('openQuick').onclick=()=>{
@@ -869,6 +944,8 @@ function renderSettings(){
   $('sTpls').value = S.templates.map(t=>`${t.title} | ${t.msg}`).join('\n');
   $('sQuick').value = S.quick.map(q=>`${q.label} | ${q.sound} | ${q.msg} | ${q.pri}`).join('\n');
   $('sStaff').value = S.staff.map(x=>`${x.name} | ${x.key}`).join('\n');
+  $('sReport').checked = S.reportPrompt!==false;
+  renderSiri();
 }
 function renderCodeList(){
   $('codeList').innerHTML = S.codes.map(c=>`
@@ -892,6 +969,7 @@ $('sDrill').onchange=async e=>{
     const r=await sendQuick(q, S.pushover.user, ''); toast(r.ok?(S.drill?'Drill start sent':'Drill end sent'):`Not sent: ${r.err}`);
   } else toast(S.drill?'Drill mode on':'Drill mode off');
 };
+$('sReport').onchange=e=>{ S.reportPrompt=e.target.checked; save(); };
 bind('sQuick',v=>S.quick=v.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]&&a[1]).map(a=>({label:a[0], sound:a[1].replace(/\s+/g,'_'), msg:a[2]||a[0], pri:Math.min(1,Math.max(0,parseInt(a[3])||0))})));
 bind('sStaff',v=>S.staff=v.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]&&a[1]).map(a=>({name:a[0], key:a[1]})));
 bind('sLocs',v=>S.locations=v.split('\n').map(x=>x.trim()).filter(Boolean));
@@ -950,7 +1028,7 @@ function openEdit(id, fresh=false){
   editing={...S.codes.find(c=>c.id===id)}; isNew=fresh;
   $('editHead').textContent = fresh?'New code':'Edit code';
   $('eName').value=editing.name; $('eShort').value=editing.short; $('eInstr').value=editing.instructions;
-  $('eClear').checked=!!editing.isClear;
+  $('eClear').checked=!!editing.isClear; $('ePin').checked=!!editing.pinned;
   swatches($('eColors'), editing.color, c=>editing.color=c);
   setPri(editing.priority);
   const isCustom = !SOUNDS.includes(editing.sound);
@@ -966,7 +1044,7 @@ function setPri(v){ editing.priority=+v; $('ePri').querySelectorAll('button').fo
 $('ePri').querySelectorAll('button').forEach(b=>b.onclick=()=>setPri(b.dataset.v));
 $('eSave').onclick=()=>{
   editing.name=$('eName').value.trim()||'Untitled'; editing.short=$('eShort').value.trim();
-  editing.instructions=$('eInstr').value.trim(); editing.sound=soundValue(); if(!editing.sound) return toast('Type the custom sound name, or pick a built-in sound.'); editing.isClear=$('eClear').checked;
+  editing.instructions=$('eInstr').value.trim(); editing.sound=soundValue(); if(!editing.sound) return toast('Type the custom sound name, or pick a built-in sound.'); editing.isClear=$('eClear').checked; editing.pinned=$('ePin').checked && !editing.isClear;
   if(editing.isClear) S.codes.forEach(c=>{ if(c.id!==editing.id) c.isClear=false; });
   S.codes=S.codes.map(c=>c.id===editing.id?editing:c); save(); renderCodeList(); hideSheet(); isNew=false;
 };
@@ -975,8 +1053,135 @@ const move=d=>{ const i=S.codes.findIndex(c=>c.id===editing.id), j=i+d; if(j<0||
   [S.codes[i],S.codes[j]]=[S.codes[j],S.codes[i]]; save(); renderCodeList(); toast(d<0?'Moved up':'Moved down',1200); };
 $('eUp').onclick=()=>move(-1); $('eDown').onclick=()=>move(1);
 
+/* ---------- acknowledgements ---------- */
+const staffName = key => (S.staff.find(x=>x.key===key)||{}).name;
+function ackText(a){
+  if(!a.receipt) return '';
+  if(a.ack) return `✓ Acknowledged by ${esc(a.ack.by)} at ${new Date(a.ack.t).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}`;
+  return 'Waiting for someone to tap Acknowledge…';
+}
+let ackTimer=0;
+async function pollAck(){
+  clearTimeout(ackTimer);
+  const a=S.active; if(!a || !a.receipt || a.ack) return;
+  try{
+    const r=await fetch(`https://api.pushover.net/1/receipts/${encodeURIComponent(a.receipt)}.json?token=${encodeURIComponent(S.pushover.token)}`);
+    const j=await r.json();
+    if(j.status===1 && j.acknowledged===1 && S.active===a){
+      a.ack={ by: staffName(j.acknowledged_by) || j.acknowledged_by_device || 'a staff member', t:(j.acknowledged_at||0)*1000 || Date.now() };
+      save(); const el=$('ackLine'); if(el) el.innerHTML=ackText(a); if(navigator.vibrate) navigator.vibrate(40); return;
+    }
+    if(j.status===1 && j.expired===1) return;
+  }catch(e){ return; } // reply not readable on this device: skip tracking quietly
+  ackTimer=setTimeout(pollAck, 15000);
+}
+
+/* ---------- updates ---------- */
+const UPDATE_CHIPS=['Situation is under control.','Stay where you are.','Manager is on the way.','Move guests to the relaxation lounge.','Person has left the building.'];
+function openUpdate(){
+  const a=S.active; if(!a) return;
+  $('updTitle').textContent=`Update: ${a.name}`; $('updMsg').value=''; $('updLabel').textContent='Hold to send update';
+  $('updHold').style.setProperty('--c', a.color);
+  $('updChips').innerHTML=UPDATE_CHIPS.map(t=>`<button type="button">${esc(t)}</button>`).join('');
+  $('updChips').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ $('updMsg').value=UPDATE_CHIPS[i]; });
+  showSheet('updSheet');
+}
+$('updCancel').onclick=hideSheet;
+async function doUpdate(){
+  const a=S.active; if(!a) return hideSheet();
+  const msg=$('updMsg').value.trim(); if(!msg) return toast('Type the update first.');
+  const body=[]; if(a.drill) body.push('⚠️ THIS IS A DRILL.'); body.push(msg); if(a.loc) body.push(`📍 ${a.loc}`); if(S.sender) body.push(`— ${S.sender}`);
+  $('updLabel').textContent='Sending…';
+  const res=await pushover({ token:S.pushover.token, user:S.pushover.user, title:`${a.drill?'DRILL · ':''}${S.org.name}: ${a.name.toUpperCase()} UPDATE`.slice(0,250),
+    message:body.join('\n\n').slice(0,1024), priority:'1', sound: spokenOn() ? 'attention' : 'pushover' });
+  S.history.unshift({t:Date.now(), name:`↻ ${a.name} update`, color:a.color, loc:a.loc, note:msg, ok:res.ok, err:res.err||''});
+  S.history=S.history.slice(0,HIST_MAX);
+  if(res.ok){ a.updates=(a.updates||0)+1; save(); hideSheet(); renderHome(); toast('Update sent'); }
+  else { save(); $('updLabel').textContent='Hold to send update'; toast(`Not sent: ${res.err}`,5000); }
+}
+makeHold($('updHold'), $('updFill'), ()=>doUpdate());
+
+/* ---------- incident reports ---------- */
+let repFor=null, repHurt='No';
+$('repHurt').querySelectorAll('button').forEach(b=>b.onclick=()=>{ repHurt=b.dataset.v; $('repHurt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+function openReport(a){
+  repFor=a||null; repHurt='No';
+  $('repHurt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v==='No'));
+  $('repWhat').value=''; $('repActions').value=''; $('repFollow').value='';
+  $('repSub').textContent = a ? `${a.drill?'Drill · ':''}${a.name}${a.loc?' · '+a.loc:''} · started ${new Date(a.t).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}. Takes 1 minute. Saved on this phone.` : 'Record an incident. Saved on this phone.';
+  showSheet('repSheet');
+}
+$('repSkip').onclick=hideSheet;
+$('repSave').onclick=()=>{
+  const a=repFor;
+  S.reports.unshift({ t:Date.now(), code:a?a.name:'General', loc:a?a.loc:'', started:a?a.t:null, drill:a?!!a.drill:S.drill,
+    ack: a&&a.ack ? a.ack.by : '', what:$('repWhat').value.trim(), hurt:repHurt, actions:$('repActions').value.trim(), follow:$('repFollow').value.trim(), by:S.sender||'' });
+  save(); hideSheet(); toast('Report saved in History');
+  if(document.getElementById('history').classList.contains('show')) renderHistory();
+};
+$('newReport').onclick=()=>openReport(null);
+
+/* ---------- export ---------- */
+$('exportCsv').onclick=()=>{
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const fmt=t=>t?new Date(t).toLocaleString():'';
+  const rows=[['Date and time','Type','Name','Location','Details','Status','Sent or reported by']];
+  S.reports.forEach(r=>rows.push([fmt(r.t),'Incident report',(r.drill?'DRILL · ':'')+r.code,r.loc,
+    `Started: ${fmt(r.started)}. What happened: ${r.what}. Anyone hurt: ${r.hurt}. Actions: ${r.actions}. Follow-up: ${r.follow}.${r.ack?' Acknowledged by: '+r.ack+'.':''}`,'Saved',r.by]));
+  S.history.forEach(h=>rows.push([fmt(h.t),'Message sent',h.name,h.loc,h.note,h.ok?'Sent':'Not sent: '+h.err,S.sender||'']));
+  const csv=rows.map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  a.download=`${S.org.name.replace(/[^\w]+/g,'-').toLowerCase()}-alert-log-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  toast('Log exported');
+};
+
+/* ---------- Siri & Shortcuts links ---------- */
+const appBase = () => location.origin + location.pathname;
+function renderSiri(){
+  const items=[...S.codes.map(c=>({label:c.name, url:`${appBase()}?code=${encodeURIComponent(c.name)}`})),
+    {label:'Send announcement', url:`${appBase()}?open=announce`}, {label:'Quick sounds', url:`${appBase()}?open=quick`}];
+  $('siriList').innerHTML=items.map((x,i)=>`<div class="linkrow"><span><b>${esc(x.label)}</b></span><button data-i="${i}">Copy link</button></div>`).join('');
+  $('siriList').querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    const u=items[+b.dataset.i].url;
+    try{ await navigator.clipboard.writeText(u); toast('Link copied. Paste it into Shortcuts.'); }
+    catch{ prompt('Copy this link:', u); }
+  });
+}
+function handleLink(){
+  const qs=new URLSearchParams(location.search); if(![...qs.keys()].length) return;
+  const code=qs.get('code'), open=qs.get('open');
+  history.replaceState(null,'',location.pathname);
+  if(code){ const c=S.codes.find(x=>x.name.toLowerCase()===code.toLowerCase()); if(c) openSend(c.id); else toast(`No code named “${code}”`); }
+  else if(open==='announce') $('openAnnounce').click();
+  else if(open==='quick') $('openQuick').click();
+}
+
+/* ---------- search, timer ---------- */
+$('codeSearch').addEventListener('input', ()=>renderHome());
+function elapsed(t){ const m=Math.floor((Date.now()-t)/60000); if(m<1) return 'Active for under a minute'; if(m<60) return `Active for ${m} min`; const h=Math.floor(m/60); return `Active for ${h} hr ${m%60} min`; }
+setInterval(()=>{ const el=$('activeFor'); if(el && S.active) el.textContent=elapsed(S.active.t); }, 20000);
+
+/* ---------- drill tracker ---------- */
+const DRILL_DUE_DAYS=90;
+function renderDrills(){
+  const codes=S.codes.filter(c=>!c.isClear && c.priority>=1);
+  const last={}; S.history.forEach(h=>{ if(h.drill && h.ok && h.code && !last[h.code]) last[h.code]=h.t; });
+  $('drillList').innerHTML = codes.length ? codes.map(c=>{
+    const t=last[c.name], days=t?Math.floor((Date.now()-t)/864e5):null, due=!t||days>DRILL_DUE_DAYS;
+    return `<div class="h" style="display:flex;align-items:center;gap:10px"><b style="color:${c.color}">●</b><span style="flex:1"><b>${esc(c.name)}</b><small>${t?`Last drilled ${new Date(t).toLocaleDateString()} (${days} day${days===1?'':'s'} ago)`:'Never drilled from this phone'}</small></span>${due?'<span style="font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;padding:3px 8px;border-radius:20px">DUE</span>':'<span style="font-size:11px;font-weight:700;color:#15803d;background:#dcfce7;padding:3px 8px;border-radius:20px">OK</span>'}</div>`;
+  }).join('') + `<p class="hint">A code is due if it hasn't been drilled in ${DRILL_DUE_DAYS} days. Turn on Drill mode in Settings, then send the code.</p>` : '<p class="hint">No codes yet.</p>';
+}
+
 /* ---------- history ---------- */
+function renderReports(){
+  $('repList').innerHTML = S.reports.length ? S.reports.map((r,i)=>`<div class="rep-h"><b>${r.drill?'Drill · ':''}${esc(r.code)}</b> <small>· ${new Date(r.t).toLocaleString()}${r.loc?' · '+esc(r.loc):''}</small>
+    ${r.what?`<div>${esc(r.what)}</div>`:''}<small>Hurt: ${esc(r.hurt)}${r.actions?' · Actions: '+esc(r.actions):''}${r.follow?' · Follow-up: '+esc(r.follow):''}${r.ack?' · Acknowledged by '+esc(r.ack):''}${r.by?' · By '+esc(r.by):''}</small>
+    <div style="margin-top:6px"><button class="btn danger" style="padding:6px 10px;font-size:12px" data-del="${i}">Delete</button></div></div>`).join('')
+    : '<p class="hint" style="margin:0 0 6px">No reports yet. One is offered after each All Clear.</p>';
+  $('repList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(confirm('Delete this report?')){ S.reports.splice(+b.dataset.del,1); save(); renderReports(); } });
+}
 function renderHistory(){
+  renderReports(); renderDrills();
   $('histList').innerHTML = S.history.length ? S.history.map(h=>`
     <div class="h"><b style="color:${h.color}">●</b> <b>${esc(h.name)}</b>${h.ok?'':' <span style="color:#dc2626">· not sent</span>'}
     <small>${new Date(h.t).toLocaleString()}${h.loc?' · '+esc(h.loc):''}${h.err?' · '+esc(h.err):''}</small></div>`).join('')
@@ -989,6 +1194,7 @@ $('openHistory').onclick=()=>go('history');
 
 if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 renderHome();
+handleLink();
 </script>
 </body>
 </html>

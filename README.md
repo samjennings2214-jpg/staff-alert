@@ -254,6 +254,49 @@ When you turn **Drill mode** on or off, the app offers to send "Drill about to b
 
 Quick sounds always use their own spoken sound, so upload those MP3s to Pushover first.
 
+## Managing an active alert
+
+**Live banner.** After you send an alert, a banner at the top of the home screen shows:
+- the alert and how long it has been active, e.g. "Active for 12 min"
+- where it is
+- two buttons: **Send update** and **Send All Clear**
+
+**Acknowledgement tracking.** For Emergency codes, the banner shows "Waiting for someone to tap Acknowledge…". It changes to **"✓ Acknowledged by Jamie at 2:15 PM"** when a staff member taps Acknowledge in Pushover. Names come from the **Staff directory** in Settings; anyone not listed shows as their device name. Pushover only reports the **first** person who acknowledges. The app checks every 15 seconds while it's open.
+
+**Send update.** Sends a follow-up about the active alert to everyone, e.g. "Person has left the building." Tap a ready-made update or type your own. Updates are High priority and don't repeat.
+
+**Incident report.** After you send All Clear, a short form opens:
+- what happened
+- was anyone hurt
+- actions taken
+- follow-up needed
+
+It's saved in **History** with the alert's time, place and who acknowledged it. Tap **Skip** to leave it. You can also add a report any time with **History → + Report**, and turn the automatic form off in Settings.
+
+## History, reports and drills
+Tap the **clock** icon on the home screen.
+
+- **Drill tracker:** every High and Emergency code with the date it was last drilled. It shows **DUE** if a code hasn't been drilled in 90 days. Drills count when sent with **Drill mode** on.
+- **Incident reports:** all saved reports, newest first.
+- **Alerts and messages:** everything sent from this phone.
+- **Export log (spreadsheet):** downloads everything as a `.csv` file that opens in Excel, Numbers or Google Sheets. Use it for your records or insurance.
+
+History is stored **on each phone**. Export it regularly from the main sending phone.
+
+## Pinned codes and search
+- **Pin:** in **Settings → Alert codes**, tap a code and tick **Pin to the top of the home screen**. Pinned codes appear in their own section at the top, e.g. Staff Assist or Lockdown.
+- **Search:** when you have more than 10 codes, a search box appears above them. Type "fire" or "guest" to filter.
+
+## Siri and Shortcuts
+Open an alert with your voice, or from a Home Screen or Action button shortcut.
+
+1. In the app, go to **Settings → Siri & Shortcuts** and tap **Copy link** next to a code, e.g. Lockdown.
+2. Open the **Shortcuts** app, tap **+**, then **Add Action**, search for **Open URLs** and paste the link.
+3. Name the shortcut, e.g. "Lockdown", and tap **Done**.
+4. Say **"Hey Siri, Lockdown"**. The app opens with Lockdown ready, and you still **hold the button** to send. Siri never sends an alert on its own.
+
+There are also links to open **Send announcement** and **Quick sounds** directly.
+
 ## Other features
 
 **Quick locations.** When sending an alert, tap a location button instead of typing. Edit the list in **Settings → Quick locations**, one per line, e.g. "Treatment room 1", "Treatment room 2", "Couples suite".
