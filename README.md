@@ -96,7 +96,7 @@ Each code can play a spoken announcement, e.g. "Attention. Lockdown. Lockdown. L
 3. **Use it in the app.** Go to **Settings → Alert codes**, tap the code, set **Sound** to **Custom sound (announcement)…** and type the same name. Tap **Save**.
 4. **Test it.** Send the code with your phone on silent. With critical alerts on, it plays aloud. Emergency codes repeat it every 30 seconds until someone taps **Acknowledge**.
 
-Custom sounds belong to the Pushover account that uploaded them. If staff use their own Pushover accounts in a group and don't hear your announcement, ask them to update the Pushover app, or upload the same sounds to their accounts.
+Custom sounds are uploaded to a Pushover account. Before relying on them for a whole group, test with one other staff member's phone. If they hear the normal Pushover sound instead of your announcement, upload the same files, with the same names, to their Pushover account too.
 
 ## Sending an alert
 Tap a code, optionally add the location and details, then **press and hold** the colored button for about a second. The hold prevents accidental sends. Use **All Clear** when the situation is over.
