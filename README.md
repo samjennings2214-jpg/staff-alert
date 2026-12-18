@@ -283,6 +283,20 @@ Tap the **clock** icon on the home screen.
 
 History is stored **on each phone**. Export it regularly from the main sending phone.
 
+## Home screen options
+In **Settings → Home screen**:
+
+- **Code layout:** **Grid** shows two columns of large tiles. **List** shows one row per code, which fits more codes on screen.
+- **Arrange codes:** **My order** follows your order in Settings. **By urgency** groups codes under **Emergency**, **Urgent** and **Routine** headings.
+- **3-second cancel:** after you hold Send, the button counts down "Sending in 3…" and the Cancel button becomes **Stop, don't send**. Tapping it means nothing goes out. This is on by default. All Clear always sends immediately.
+- **Setup checklist:** a card on the home screen showing what's left to set up, e.g. "Send a test alert" or "Set a Settings PIN". Tap an item to go to Settings. It disappears when everything is done, or tap **Hide**.
+
+**Code icons.** Every code has an emoji icon (🔒 Lockdown, 🔥 Fire, 🤝 Staff Assist and so on) so staff can spot it fast. To change one, open the code in Settings and type a different emoji in **Icon**.
+
+**Message preview.** When sending an alert, tap **Preview what staff will receive** to see the exact title and message, including your location and details, before you hold Send.
+
+**Recent activity.** The last three things sent from this phone appear at the bottom of the home screen. Tap one to open History.
+
 ## Pinned codes and search
 - **Pin:** in **Settings → Alert codes**, tap a code and tick **Pin to the top of the home screen**. Pinned codes appear in their own section at the top, e.g. Staff Assist or Lockdown.
 - **Search:** when you have more than 10 codes, a search box appears above them. Type "fire" or "guest" to filter.

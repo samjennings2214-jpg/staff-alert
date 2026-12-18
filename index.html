@@ -42,6 +42,31 @@ header.top{display:flex;align-items:center;gap:14px;padding:8px 0 18px}
 .code{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px 14px;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:transform .12s ease, box-shadow .12s ease}
 .code:active{transform:scale(.98)}
 .code .bar{width:28px;height:6px;border-radius:6px;background:var(--c)}
+.code .icn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 12%,white)}
+.grid.list{grid-template-columns:1fr;gap:8px}
+.grid.list .code{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+.grid.list .code .name{margin-top:0}
+.grid.list .code .pri{position:static;order:3;margin-left:auto}
+.recent{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.recent button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.recent button:last-child{border-bottom:0}
+.recent .d{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.recent .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.recent small{color:var(--muted);flex:none}
+.check{border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.check .hd{display:flex;align-items:center;gap:10px}
+.check .hd b{flex:1;font-size:16px}
+.check .bar2{height:6px;background:var(--panel);border-radius:6px;margin:10px 0 6px;overflow:hidden}
+.check .bar2 i{display:block;height:100%;background:#16a34a;border-radius:6px}
+.check .it{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;width:100%;text-align:left}
+.check .it .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;color:#fff}
+.check .it.done{color:var(--muted);text-decoration:line-through}
+.check .it.done .ck{background:#16a34a;border-color:#16a34a}
+.preview{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;background:var(--panel)}
+.preview summary{font-weight:600;font-size:13px;cursor:pointer}
+.preview .pt{font-weight:700;font-size:14px;margin-top:10px}
+.preview .pm{font-size:13px;white-space:pre-wrap;color:#374151;margin-top:4px;line-height:1.45;max-height:220px;overflow:auto}
+.hold.counting{background:#111318}
 .code .name{font-weight:700;font-size:16px;letter-spacing:-.01em;margin-top:14px;line-height:1.2}
 .code .short{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.3}
 .code .pri{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 10%,white);padding:3px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
@@ -147,15 +172,17 @@ textarea.in{min-height:80px;resize:vertical}
     </header>
     <div class="drillbar" id="drillBar" style="display:none">DRILL MODE: alerts are marked as a drill</div>
     <div id="activeBanner"></div>
+    <div id="checklist"></div>
     <div class="status" id="status"></div>
     <button class="annbtn" id="openAnnounce"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a3 3 0 0 1 0 6M19 6a7 7 0 0 1 0 12"/></svg></span><span><b>Send announcement</b><small>Write your own message to all staff</small></span></button>
     <button class="annbtn" id="openQuick"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span><b>Quick sounds</b><small>Play a short spoken message on staff phones</small></span></button>
     <div id="pinWrap" style="display:none"><div class="section-title">Pinned</div><div class="grid" id="pinGrid"></div></div>
     <div class="section-title">Alert codes</div>
     <input class="in" id="codeSearch" type="search" placeholder="Search codes" style="margin-bottom:12px;display:none">
-    <div class="grid" id="codeGrid"></div>
+    <div id="codeGroups"></div>
     <p class="hint" id="noMatch" style="display:none;text-align:center">No codes match.</p>
     <button class="allclear" id="allClearBtn"></button>
+    <div id="recentWrap" style="display:none"><div class="section-title">Recent</div><div class="recent" id="recentList"></div></div>
     <p class="note" id="footNote">Internal staff notification only.<br>This app does not contact 911 or any emergency service.</p>
   </section>
 
@@ -222,6 +249,18 @@ textarea.in{min-height:80px;resize:vertical}
       <div class="row" style="margin-top:12px">
         <button class="btn" id="testSend">Send test</button>
       </div>
+    </div>
+
+    <div class="card">
+      <h3>Home screen</h3>
+      <label class="f">Code layout</label>
+      <div class="seg" id="sLayout"><button data-v="grid">Grid</button><button data-v="list">List</button></div>
+      <label class="f">Arrange codes</label>
+      <div class="seg" id="sGroup"><button data-v="none">My order</button><button data-v="priority">By urgency</button></div>
+      <div class="toggle" style="margin-top:16px"><div><b style="font-size:14px">3-second cancel</b><p class="desc" style="margin:2px 0 0">After holding Send, wait 3 seconds with a Cancel button before the alert goes out.</p></div>
+      <label class="switch"><input type="checkbox" id="sCountdown"><span></span></label></div>
+      <div class="toggle" style="margin-top:12px"><div><b style="font-size:14px">Setup checklist</b><p class="desc" style="margin:2px 0 0">Show remaining setup steps on the home screen.</p></div>
+      <label class="switch"><input type="checkbox" id="sChecklist"><span></span></label></div>
     </div>
 
     <div class="card">
@@ -320,6 +359,7 @@ textarea.in{min-height:80px;resize:vertical}
   <div class="chips" id="locChips"></div>
   <label class="f" for="sendNote">Details (optional)</label>
   <textarea class="in" id="sendNote" placeholder="Anything staff should know"></textarea>
+  <details class="preview" id="preview"><summary>Preview what staff will receive</summary><div class="pt" id="pvTitle"></div><div class="pm" id="pvMsg"></div></details>
   <button class="hold" id="holdBtn"><div class="fill" id="holdFill"></div><span id="holdLabel">Hold to send</span></button>
   <button class="btn full" id="sendCancel">Cancel</button>
 </div>
@@ -393,6 +433,8 @@ textarea.in{min-height:80px;resize:vertical}
   <input class="in" id="eName" placeholder="e.g. Lockdown">
   <label class="f" for="eShort">Short label</label>
   <input class="in" id="eShort" placeholder="e.g. Threat inside building">
+  <label class="f" for="eIcon">Icon (one emoji)</label>
+  <input class="in" id="eIcon" placeholder="e.g. 🔒" maxlength="4" style="width:120px">
   <label class="f" for="eInstr">Staff instructions</label>
   <textarea class="in" id="eInstr" placeholder="What staff should do when they receive this"></textarea>
   <label class="f">Color</label>
@@ -715,6 +757,14 @@ const TAG='staffalert';
 const HIST_MAX=1000;
 if(!Array.isArray(S.reports)) S.reports=[];
 if(S.reportPrompt===undefined) S.reportPrompt=true;
+S.layout = S.layout || 'grid'; S.groupBy = S.groupBy || 'none';
+if(S.countdown===undefined) S.countdown=true;
+if(S.showChecklist===undefined) S.showChecklist=true;
+const ICON_BY_NAME={'lockdown':'🔒','active threat':'🚨','fire emergency':'🔥','evacuate':'🏃','missing person':'🔎','earthquake':'🌎','shelter in place':'🏠','hold':'✋',
+ 'bomb threat':'💣','chemical / gas leak':'☣️','robbery':'💰','guest medical':'🩺','medical emergency':'🩺','allergic reaction':'💉','slip / fall injury':'🩹','heat emergency':'🌡️',
+ 'pool / water':'🏊','staff assist':'🤝','disruptive guest':'⚠️','suspicious person':'👀','elevator entrapment':'🛗','severe weather':'⛈️','power outage':'🔦',
+ 'water leak / flood':'💧','all clear':'✅','code red':'🔥','code silver':'🚨','code black':'💣','code gray':'⚠️','code pink':'👶','code orange':'☣️','code blue':'❤️','code triage':'🏥'};
+const iconFor = c => c.icon || ICON_BY_NAME[(c.name||'').trim().toLowerCase()] || '🔔';
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -768,20 +818,25 @@ function renderHome(){
   const tile = c=>`
     <button class="code" style="--c:${c.color}" data-id="${c.id}">
       <span class="pri">${PRI_LABEL[c.priority]}</span>
-      <span class="bar"></span>
+      <span class="icn">${esc(iconFor(c))}</span>
       <span><div class="name">${esc(c.name)}</div><div class="short">${esc(c.short)}</div></span>
     </button>`;
   const pinned = S.codes.filter(c=>c.pinned && !c.isClear);
   $('pinWrap').style.display = pinned.length ? '' : 'none';
-  $('pinGrid').innerHTML = pinned.map(tile).join('');
+  $('pinGrid').innerHTML = pinned.map(tile).join(''); $('pinGrid').className = 'grid' + (S.layout==='list'?' list':'');
   const q = $('codeSearch').value.trim().toLowerCase();
   const main = S.codes.filter(c=>!c.isClear && !c.pinned && (!q || (c.name+' '+c.short).toLowerCase().includes(q)));
   $('codeSearch').style.display = S.codes.length > 10 ? '' : 'none';
   $('noMatch').style.display = (q && !main.length) ? '' : 'none';
-  $('codeGrid').innerHTML = main.map(tile).join('');
-  document.querySelectorAll('#codeGrid .code, #pinGrid .code').forEach(b=>b.onclick=()=>openSend(b.dataset.id));
+  const gcls = 'grid' + (S.layout==='list'?' list':'');
+  if(S.groupBy==='priority' && !q){
+    const groups=[[2,'Emergency'],[1,'Urgent'],[0,'Routine']].map(([v,l])=>[l, main.filter(c=>+c.priority===v)]).filter(g=>g[1].length);
+    $('codeGroups').innerHTML = groups.map(([l,list])=>`<div class="section-title" style="margin-top:6px">${l}</div><div class="${gcls}" style="margin-bottom:14px">${list.map(tile).join('')}</div>`).join('');
+  } else $('codeGroups').innerHTML = `<div class="${gcls}">${main.map(tile).join('')}</div>`;
+  document.querySelectorAll('#codeGroups .code, #pinGrid .code').forEach(b=>b.onclick=()=>openSend(b.dataset.id));
+  renderRecent(); renderChecklist();
   const ac=$('allClearBtn');
-  if(clear){ ac.style.display=''; ac.style.setProperty('--c',clear.color); ac.innerHTML=`<span class="bar"></span>${esc(clear.name)}`; ac.onclick=()=>openSend(clear.id); }
+  if(clear){ ac.style.display=''; ac.style.setProperty('--c',clear.color); ac.innerHTML=`<span>${esc(iconFor(clear))}</span>${esc(clear.name)}`; ac.onclick=()=>openSend(clear.id); }
   else ac.style.display='none';
 }
 
@@ -799,12 +854,13 @@ function openSend(id){
   $('sendInstr').textContent = sending.instructions || sending.short || '';
   $('sendLoc').value = (sending.isClear && S.active && S.active.loc) ? S.active.loc : ''; $('sendNote').value='';
   $('locChips').innerHTML = S.locations.map(l=>`<button type="button">${esc(l)}</button>`).join('');
-  $('locChips').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ $('sendLoc').value=S.locations[i]; });
+  $('locChips').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{ $('sendLoc').value=S.locations[i]; updatePreview(); });
+  $('preview').open=false; setTimeout(updatePreview);
   const h=$('holdBtn'); h.style.setProperty('--c', sending.color);
   $('holdLabel').textContent = `Hold to send ${sending.name}`;
   showSheet('sendSheet');
 }
-$('sendCancel').onclick=hideSheet;
+$('sendCancel').onclick=()=>{ if(countdownCancel) countdownCancel(); else hideSheet(); };
 
 function makeHold(btn, fill, onDone){
   const DUR=1200; let start=0, raf=0;
@@ -833,18 +889,35 @@ async function pushover(payload, url='https://api.pushover.net/1/messages.json')
   }
 }
 
-async function doSend(){
-  const c=sending; if(!c) return;
-  if(!S.pushover.token || !S.pushover.user){ toast('Add your Pushover keys in Settings first.'); return; }
-  const loc=$('sendLoc').value.trim(), note=$('sendNote').value.trim();
+function codeMessage(c, loc, note){
   const lines=[];
   if(S.drill) lines.push('⚠️ THIS IS A DRILL. Follow the steps as practice.');
   if(loc) lines.push(`📍 ${loc}`);
   if(note) lines.push(note);
   if(c.instructions) lines.push(c.instructions);
   if(S.sender) lines.push(`— ${S.sender}`);
-  const p={ token:S.pushover.token, user:S.pushover.user,
-    title:`${S.drill?'DRILL · ':''}${S.org.name}: ${c.name.toUpperCase()}`.slice(0,250), message: (lines.join('\n\n') || c.name).slice(0,1024),
+  return { title:`${S.drill?'DRILL · ':''}${S.org.name}: ${c.name.toUpperCase()}`.slice(0,250), message:(lines.join('\n\n') || c.name).slice(0,1024) };
+}
+function updatePreview(){ if(!sending) return; const m=codeMessage(sending, $('sendLoc').value.trim(), $('sendNote').value.trim()); $('pvTitle').textContent=m.title; $('pvMsg').textContent=m.message; }
+['sendLoc','sendNote'].forEach(id=>$(id).addEventListener('input', updatePreview));
+let countdownCancel=null;
+function countdown(){
+  return new Promise(resolve=>{
+    let n=3; const btn=$('holdBtn'), lbl=$('holdLabel'); btn.classList.add('counting');
+    const done=ok=>{ clearInterval(iv); btn.classList.remove('counting'); $('sendCancel').textContent='Cancel'; countdownCancel=null; resolve(ok); };
+    lbl.textContent=`Sending in ${n}… tap Stop to cancel`; $('sendCancel').textContent='Stop, don\u2019t send';
+    countdownCancel=()=>done(false);
+    const iv=setInterval(()=>{ n--; if(n<=0) done(true); else lbl.textContent=`Sending in ${n}… tap Stop to cancel`; },1000);
+  });
+}
+async function doSend(){
+  const c=sending; if(!c) return;
+  if(!S.pushover.token || !S.pushover.user){ toast('Add your Pushover keys in Settings first.'); return; }
+  if(countdownCancel) return;
+  if(S.countdown && !c.isClear){ const ok=await countdown(); if(!ok){ $('holdLabel').textContent=`Hold to send ${c.name}`; toast('Cancelled. Nothing was sent.'); return; } }
+  const loc=$('sendLoc').value.trim(), note=$('sendNote').value.trim();
+  const m=codeMessage(c, loc, note);
+  const p={ token:S.pushover.token, user:S.pushover.user, title:m.title, message:m.message,
     priority:String(c.priority), sound:c.sound||'siren' };
   if(c.priority==2){ p.retry='30'; p.expire='600'; p.tags=TAG; }
   $('holdLabel').textContent='Sending…';
@@ -945,6 +1018,9 @@ function renderSettings(){
   $('sQuick').value = S.quick.map(q=>`${q.label} | ${q.sound} | ${q.msg} | ${q.pri}`).join('\n');
   $('sStaff').value = S.staff.map(x=>`${x.name} | ${x.key}`).join('\n');
   $('sReport').checked = S.reportPrompt!==false;
+  $('sCountdown').checked = !!S.countdown; $('sChecklist').checked = !!S.showChecklist;
+  $('sLayout').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===S.layout));
+  $('sGroup').querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.dataset.v===S.groupBy));
   renderSiri();
 }
 function renderCodeList(){
@@ -970,6 +1046,10 @@ $('sDrill').onchange=async e=>{
   } else toast(S.drill?'Drill mode on':'Drill mode off');
 };
 $('sReport').onchange=e=>{ S.reportPrompt=e.target.checked; save(); };
+$('sCountdown').onchange=e=>{ S.countdown=e.target.checked; save(); };
+$('sChecklist').onchange=e=>{ S.showChecklist=e.target.checked; save(); };
+$('sLayout').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.layout=b.dataset.v; save(); renderSettings(); });
+$('sGroup').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.groupBy=b.dataset.v; save(); renderSettings(); });
 bind('sQuick',v=>S.quick=v.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]&&a[1]).map(a=>({label:a[0], sound:a[1].replace(/\s+/g,'_'), msg:a[2]||a[0], pri:Math.min(1,Math.max(0,parseInt(a[3])||0))})));
 bind('sStaff',v=>S.staff=v.split('\n').map(x=>x.split('|').map(y=>y.trim())).filter(a=>a[0]&&a[1]).map(a=>({name:a[0], key:a[1]})));
 bind('sLocs',v=>S.locations=v.split('\n').map(x=>x.trim()).filter(Boolean));
@@ -993,13 +1073,14 @@ $('logoRemove').onclick=()=>{ S.org.logo=null; save(); renderSettings(); applyBr
 $('testSend').onclick=async()=>{
   if(!S.pushover.token||!S.pushover.user) return toast('Enter both keys first.');
   const r=await pushover({token:S.pushover.token,user:S.pushover.user,title:`${S.org.name}: Test`,message:'This is a test. No action needed.',priority:'0',sound:spokenOn()?'test':'pushover'});
+  if(r.ok){ S.tested=true; save(); }
   toast(r.ok?'Test sent. Check the Pushover app.':`Not sent: ${r.err}`, 4000);
 };
 
 $('presetApply').onclick=()=>{
   const k=$('presetSel').value;
   if(!confirm(`Replace your current codes with the “${k}” preset?`)) return;
-  S.codes=PRESETS[k](); save(); renderCodeList(); toast('Preset loaded');
+  S.codes=PRESETS[k](); S.presetChosen=true; save(); renderCodeList(); toast('Preset loaded');
 };
 $('addCode').onclick=()=>{ const c=C('New code','','','#2563eb',1,'persistent'); S.codes.push(c); save(); renderCodeList(); openEdit(c.id, true); };
 
@@ -1027,7 +1108,7 @@ let editing=null, isNew=false;
 function openEdit(id, fresh=false){
   editing={...S.codes.find(c=>c.id===id)}; isNew=fresh;
   $('editHead').textContent = fresh?'New code':'Edit code';
-  $('eName').value=editing.name; $('eShort').value=editing.short; $('eInstr').value=editing.instructions;
+  $('eName').value=editing.name; $('eShort').value=editing.short; $('eIcon').value=iconFor(editing); $('eInstr').value=editing.instructions;
   $('eClear').checked=!!editing.isClear; $('ePin').checked=!!editing.pinned;
   swatches($('eColors'), editing.color, c=>editing.color=c);
   setPri(editing.priority);
@@ -1043,7 +1124,7 @@ function soundValue(){ return $('eSound').value==='__custom' ? $('eCustom').valu
 function setPri(v){ editing.priority=+v; $('ePri').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+v)); $('ePriHint').textContent=PRI_HINT[v]; }
 $('ePri').querySelectorAll('button').forEach(b=>b.onclick=()=>setPri(b.dataset.v));
 $('eSave').onclick=()=>{
-  editing.name=$('eName').value.trim()||'Untitled'; editing.short=$('eShort').value.trim();
+  editing.name=$('eName').value.trim()||'Untitled'; editing.short=$('eShort').value.trim(); editing.icon=$('eIcon').value.trim();
   editing.instructions=$('eInstr').value.trim(); editing.sound=soundValue(); if(!editing.sound) return toast('Type the custom sound name, or pick a built-in sound.'); editing.isClear=$('eClear').checked; editing.pinned=$('ePin').checked && !editing.isClear;
   if(editing.isClear) S.codes.forEach(c=>{ if(c.id!==editing.id) c.isClear=false; });
   S.codes=S.codes.map(c=>c.id===editing.id?editing:c); save(); renderCodeList(); hideSheet(); isNew=false;
@@ -1154,6 +1235,36 @@ function handleLink(){
   if(code){ const c=S.codes.find(x=>x.name.toLowerCase()===code.toLowerCase()); if(c) openSend(c.id); else toast(`No code named “${code}”`); }
   else if(open==='announce') $('openAnnounce').click();
   else if(open==='quick') $('openQuick').click();
+}
+
+/* ---------- recent activity ---------- */
+function ago(t){ const m=Math.floor((Date.now()-t)/60000); if(m<1) return 'just now'; if(m<60) return m+' min ago'; const h=Math.floor(m/60); if(h<24) return h+' hr ago'; return Math.floor(h/24)+' d ago'; }
+function renderRecent(){
+  const items=S.history.slice(0,3);
+  $('recentWrap').style.display = items.length ? '' : 'none';
+  $('recentList').innerHTML = items.map(h=>`<button style="--c:${h.color}"><span class="d"></span><span class="w">${h.drill?'Drill · ':''}${esc(h.name)}${h.loc?' · '+esc(h.loc):''}</span><small>${h.ok?ago(h.t):'not sent'}</small></button>`).join('');
+  $('recentList').querySelectorAll('button').forEach(b=>b.onclick=()=>go('history'));
+}
+
+/* ---------- setup checklist ---------- */
+function checklistItems(){
+  return [
+    ['Name your organization', S.org.name && S.org.name!=='Your Organization', 'settings'],
+    ['Add your Pushover keys', !!(S.pushover.token && S.pushover.user), 'settings'],
+    ['Send a test alert', !!S.tested, 'settings'],
+    ['Choose your codes (load a preset)', !!S.presetChosen, 'settings'],
+    ['Turn on spoken sounds', spokenOn(), 'settings'],
+    ['Set a Settings PIN', !!S.pin, 'settings'],
+  ];
+}
+function renderChecklist(){
+  const items=checklistItems(), done=items.filter(i=>i[1]).length;
+  if(!S.showChecklist || done===items.length || S.active){ $('checklist').innerHTML=''; return; }
+  $('checklist').innerHTML=`<div class="check"><div class="hd"><b>Finish setting up</b><small style="color:var(--muted)">${done} of ${items.length}</small><button class="btn" style="padding:6px 10px;font-size:12px" id="hideCheck">Hide</button></div>
+    <div class="bar2"><i style="width:${Math.round(done/items.length*100)}%"></i></div>
+    ${items.map(([t,ok])=>`<button class="it ${ok?'done':''}"><span class="ck">${ok?'✓':''}</span>${t}</button>`).join('')}</div>`;
+  $('checklist').querySelectorAll('.it:not(.done)').forEach(b=>b.onclick=()=>go('settings'));
+  $('hideCheck').onclick=()=>{ S.showChecklist=false; save(); renderChecklist(); toast('You can turn it back on in Settings'); };
 }
 
 /* ---------- search, timer ---------- */
